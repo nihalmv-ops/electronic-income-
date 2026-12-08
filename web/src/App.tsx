@@ -14,6 +14,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { IncomePage } from './pages/IncomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { SalaryPaymentsPage } from './pages/SalaryPaymentsPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 import { WorksPage } from './pages/WorksPage';
@@ -28,7 +29,8 @@ export function App() {
       item.path !== '/expenses' &&
       item.path !== '/employees' &&
       item.path !== '/attendance' &&
-      item.path !== '/salary-payments'
+      item.path !== '/salary-payments' &&
+      item.path !== '/reports'
   );
 
   return (
@@ -53,6 +55,7 @@ export function App() {
               <Route path="/employees/:id" element={<EmployeeProfilePage />} />
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/salary-payments" element={<SalaryPaymentsPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
               {secondaryNavItems.map((item) => (
                 <Route
                   key={item.path}

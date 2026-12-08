@@ -16,6 +16,7 @@
     "verify:phase5": "tsx src/scripts/verifyPhase5.ts",
     "verify:phase6": "tsx src/scripts/verifyPhase6.ts",
     "verify:phase7": "tsx src/scripts/verifyPhase7.ts",
+    "verify:phase8": "tsx src/scripts/verifyPhase8.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.0.0",

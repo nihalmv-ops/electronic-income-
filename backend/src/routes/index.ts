@@ -7,6 +7,7 @@ import { employeeRouter } from './employee.routes';
 import { expenseRouter } from './expense.routes';
 import { healthRouter } from './health.routes';
 import { incomeRouter } from './income.routes';
+import { reportRouter } from './report.routes';
 import { salaryRouter } from './salary.routes';
 import { workRouter } from './work.routes';
 
@@ -29,6 +30,7 @@ apiRouter.get('/', (_req, res) => {
         salaries: '/api/salaries',
         income: '/api/income',
         expenses: '/api/expenses',
+        reports: '/api/reports',
       },
     },
   });
@@ -44,3 +46,4 @@ apiRouter.use('/attendance', attendanceRouter);
 apiRouter.use('/salaries', salaryRouter);
 apiRouter.use('/income', incomeRouter);
 apiRouter.use('/expenses', expenseRouter);
+apiRouter.use('/reports', reportRouter);

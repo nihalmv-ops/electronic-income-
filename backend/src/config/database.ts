@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env';
 
@@ -29,12 +30,39 @@ function registerConnectionListeners(): void {
   });
 }
 
+function ensureSrvDnsServers(uri: string): void {
+  if (!uri.startsWith('mongodb+srv://')) {
+    return;
+  }
+  const currentServers = dns.getServers();
+  const hasOnlyLoopback =
+    currentServers.length === 0 ||
+    currentServers.every((server) => server === '127.0.0.1' || server === '::1');
+  if (hasOnlyLoopback) {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+  }
+}
+
+function resolveDefaultDbName(uri: string): string | undefined {
+  try {
+    const parsed = new URL(uri);
+    const dbPath = parsed.pathname.replace(/^\/+/, '');
+    return dbPath ? undefined : 'electrical_service_manager';
+  } catch {
+    return undefined;
+  }
+}
+
 export async function connectDatabase(): Promise<typeof mongoose> {
   registerConnectionListeners();
+  ensureSrvDnsServers(env.MONGODB_URI);
   mongoose.set('strictQuery', true);
 
+  const defaultDbName = resolveDefaultDbName(env.MONGODB_URI);
+
   return mongoose.connect(env.MONGODB_URI, {
-    serverSelectionTimeoutMS: 5000,
+    ...(defaultDbName ? { dbName: defaultDbName } : {}),
+    serverSelectionTimeoutMS: 10000,
     autoIndex: !env.isProduction,
   });
 }

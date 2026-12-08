@@ -25,18 +25,18 @@ import type { EmployeeSummary, ListWorksResponse, WorkRecord } from '../types/wo
 import { formatCurrency, formatDate, formatEnumLabel } from '../utils/formatters';
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'bg-sky-50 text-sky-700 border-sky-200',
-  pending: 'bg-sky-50 text-sky-700 border-sky-200',
-  assigned: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  in_progress: 'bg-amber-50 text-amber-700 border-amber-200',
-  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
+  new: 'bg-yellow-400/10 text-yellow-300 border-yellow-400/30',
+  pending: 'bg-yellow-400/10 text-yellow-300 border-yellow-400/30',
+  assigned: 'bg-amber-400/10 text-amber-300 border-amber-400/30',
+  in_progress: 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50',
+  completed: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  cancelled: 'bg-zinc-800 text-zinc-400 border-zinc-700',
 };
 
 const PAYMENT_BADGE: Record<string, string> = {
-  paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  partial: 'bg-amber-50 text-amber-700 border-amber-200',
-  unpaid: 'bg-rose-50 text-rose-700 border-rose-200',
+  paid: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  partial: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+  unpaid: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
 };
 
 export function WorksPage() {
@@ -86,7 +86,7 @@ export function WorksPage() {
         setCustomers(custRes.items);
         setEmployees(empList);
       } catch {
-        // Non-blocking; main works request handles visible error state
+        // Non-blocking
       }
     })();
   }, []);
@@ -180,13 +180,13 @@ export function WorksPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4 shadow-card">
         <div>
           <div className="flex items-center gap-2.5">
-            <Wrench className="h-5 w-5 text-navy-800" />
-            <h2 className="text-lg font-bold text-navy-900">Electrical Repair Works</h2>
+            <Wrench className="h-5 w-5 text-yellow-400" />
+            <h2 className="text-lg font-bold text-white">Electrical Repair Works</h2>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-400">
             Schedule jobs, assign technicians, track materials, and monitor customer billing.
           </p>
         </div>
@@ -198,7 +198,7 @@ export function WorksPage() {
             setEditingWork(null);
             setIsFormOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-navy-900"
+          className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 shadow-sm hover:bg-yellow-300"
         >
           <Plus className="h-4 w-4" />
           New Repair Work
@@ -208,34 +208,34 @@ export function WorksPage() {
       {/* Summary Status Chips */}
       {summary && (
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-navy-900">
+          <span className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 font-semibold text-white">
             All Jobs: {summary.all}
           </span>
-          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-semibold text-sky-800">
+          <span className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1 font-semibold text-yellow-300">
             New: {summary.new}
           </span>
-          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-semibold text-indigo-800">
+          <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-semibold text-amber-300">
             Assigned: {summary.assigned}
           </span>
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-semibold text-amber-800">
+          <span className="rounded-full border border-yellow-400/50 bg-yellow-400/15 px-3 py-1 font-semibold text-yellow-200">
             In Progress: {summary.in_progress}
           </span>
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-semibold text-emerald-300">
             Completed: {summary.completed}
           </span>
-          <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 font-semibold text-rose-800">
+          <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 font-semibold text-rose-300">
             Pending Payments: {summary.pendingPaymentsCount}
           </span>
         </div>
       )}
 
       {bannerMessage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           <span>{bannerMessage}</span>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-semibold text-emerald-400 hover:underline"
           >
             Dismiss
           </button>
@@ -243,16 +243,16 @@ export function WorksPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+      <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-card">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
           <div className="relative xl:col-span-4">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search work ID, title, address, or customer..."
-              className="w-full rounded-lg border border-slate-300 py-2 pl-10 pr-3 text-sm focus:border-navy-700 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-10 pr-3 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none"
             />
           </div>
 
@@ -264,7 +264,7 @@ export function WorksPage() {
                 setPage(1);
               }}
               aria-label="Filter by customer"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-yellow-400 focus:outline-none"
             >
               <option value="">All Customers</option>
               {customers.map((c) => (
@@ -283,7 +283,7 @@ export function WorksPage() {
                 setPage(1);
               }}
               aria-label="Filter by employee"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-yellow-400 focus:outline-none"
             >
               <option value="">All Employees</option>
               {employees.map((emp) => (
@@ -302,7 +302,7 @@ export function WorksPage() {
                 setPage(1);
               }}
               aria-label="Filter by work status"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-yellow-400 focus:outline-none"
             >
               <option value="all">All Statuses</option>
               <option value="new">New</option>
@@ -314,7 +314,7 @@ export function WorksPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 md:grid-cols-2 xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-3 md:grid-cols-2 xl:grid-cols-12">
           <div className="xl:col-span-2">
             <select
               value={dateField}
@@ -323,7 +323,7 @@ export function WorksPage() {
                 setPage(1);
               }}
               aria-label="Date filter type"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-medium text-zinc-200"
             >
               <option value="scheduled">Scheduled Date</option>
               <option value="registration">Registration Date</option>
@@ -332,7 +332,7 @@ export function WorksPage() {
           </div>
 
           <div className="flex items-center gap-2 xl:col-span-3">
-            <span className="text-xs text-slate-500">From</span>
+            <span className="text-xs text-zinc-400">From</span>
             <input
               type="date"
               value={dateFrom}
@@ -340,12 +340,12 @@ export function WorksPage() {
                 setDateFrom(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
             />
           </div>
 
           <div className="flex items-center gap-2 xl:col-span-3">
-            <span className="text-xs text-slate-500">To</span>
+            <span className="text-xs text-zinc-400">To</span>
             <input
               type="date"
               value={dateTo}
@@ -353,12 +353,12 @@ export function WorksPage() {
                 setDateTo(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3 xl:col-span-4 xl:justify-end">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50">
               <input
                 type="checkbox"
                 checked={pendingPaymentsOnly}
@@ -366,12 +366,12 @@ export function WorksPage() {
                   setPendingPaymentsOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="h-3.5 w-3.5 rounded text-navy-800"
+                className="h-3.5 w-3.5 rounded accent-yellow-400"
               />
               Pending Payments
             </label>
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50">
               <input
                 type="checkbox"
                 checked={completedOnly}
@@ -379,7 +379,7 @@ export function WorksPage() {
                   setCompletedOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="h-3.5 w-3.5 rounded text-navy-800"
+                className="h-3.5 w-3.5 rounded accent-yellow-400"
               />
               Completed Works
             </label>
@@ -388,7 +388,7 @@ export function WorksPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-semibold text-navy-700 hover:underline"
+                className="text-xs font-semibold text-yellow-400 hover:underline"
               >
                 Reset
               </button>
@@ -400,16 +400,16 @@ export function WorksPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-4 text-sm text-rose-300"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <AlertTriangle className="h-5 w-5 text-rose-400" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => void fetchWorks()}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
           >
             Retry
           </button>
@@ -417,18 +417,18 @@ export function WorksPage() {
       )}
 
       {/* Works Table & Mobile Cards */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-card">
         {isLoading ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4, 5].map((n) => (
-              <div key={n} className="h-14 animate-pulse rounded-lg bg-slate-100" />
+              <div key={n} className="h-14 animate-pulse rounded-lg bg-zinc-800" />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <Wrench className="mx-auto h-10 w-10 text-slate-300" />
-            <h3 className="mt-3 text-base font-semibold text-navy-900">No repair works found</h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <Wrench className="mx-auto h-10 w-10 text-zinc-600" />
+            <h3 className="mt-3 text-base font-semibold text-white">No repair works found</h3>
+            <p className="mt-1 text-sm text-zinc-400">
               {hasFilters
                 ? 'Try clearing filters or adjusting your search query.'
                 : 'Create your first electrical repair work order to begin tracking.'}
@@ -439,7 +439,7 @@ export function WorksPage() {
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-zinc-800 bg-zinc-950/70 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     <th className="px-5 py-3.5">Work ID</th>
                     <th className="px-5 py-3.5">Job &amp; Customer</th>
                     <th className="px-5 py-3.5">Assigned Staff</th>
@@ -449,10 +449,10 @@ export function WorksPage() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-zinc-800">
                   {items.map((work) => (
-                    <tr key={work._id} className="transition hover:bg-slate-50/70">
-                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-navy-800">
+                    <tr key={work._id} className="transition hover:bg-zinc-800/40">
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-yellow-400">
                         <Link to={`/works/${work._id}`} className="hover:underline">
                           {work.workNumber}
                         </Link>
@@ -460,23 +460,23 @@ export function WorksPage() {
                       <td className="px-5 py-3.5">
                         <Link
                           to={`/works/${work._id}`}
-                          className="font-semibold text-navy-900 hover:text-navy-700 hover:underline"
+                          className="font-semibold text-white hover:text-yellow-400 hover:underline"
                         >
                           {work.title}
                         </Link>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-400">
                           {work.customerId?.name ?? 'Unknown'} ({work.customerId?.customerId})
                         </p>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-700">
+                      <td className="px-5 py-3.5 text-xs text-zinc-300">
                         {work.assignedEmployeeIds.length === 0 ? (
-                          <span className="text-slate-400">Unassigned</span>
+                          <span className="text-zinc-500">Unassigned</span>
                         ) : (
                           <div className="flex flex-wrap gap-1">
                             {work.assignedEmployeeIds.map((emp) => (
                               <span
                                 key={emp._id}
-                                className="rounded bg-navy-50 px-2 py-0.5 text-[11px] font-medium text-navy-800"
+                                className="rounded border border-yellow-400/25 bg-yellow-400/10 px-2 py-0.5 text-[11px] font-medium text-yellow-300"
                               >
                                 {emp.name}
                               </span>
@@ -484,9 +484,9 @@ export function WorksPage() {
                           </div>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-xs text-slate-600">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-300">
                         <p>Reg: {formatDate(work.registrationDate || work.createdAt)}</p>
-                        <p className="text-slate-400">
+                        <p className="text-zinc-500">
                           Sched: {formatDate(work.scheduledDate)}
                           {work.workingDays > 0 ? ` • ${work.workingDays}d` : ''}
                         </p>
@@ -501,9 +501,9 @@ export function WorksPage() {
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                        <p className="font-bold text-navy-900">{formatCurrency(work.totalAmount)}</p>
+                        <p className="font-bold text-white">{formatCurrency(work.totalAmount)}</p>
                         <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[11px]">
-                          <span className="text-slate-500">
+                          <span className="text-zinc-400">
                             Bal: {formatCurrency(work.balanceAmount)}
                           </span>
                           <span
@@ -520,7 +520,7 @@ export function WorksPage() {
                           <Link
                             to={`/works/${work._id}`}
                             title="View Work History"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-navy-50 hover:text-navy-800"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-yellow-400/50 hover:bg-yellow-400/10 hover:text-yellow-400"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -528,7 +528,7 @@ export function WorksPage() {
                             type="button"
                             onClick={() => setAssignTarget(work)}
                             title="Assign Employees"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-navy-50 hover:text-navy-800"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-yellow-400/50 hover:bg-yellow-400/10 hover:text-yellow-400"
                           >
                             <UserCheck className="h-4 w-4" />
                           </button>
@@ -536,7 +536,7 @@ export function WorksPage() {
                             type="button"
                             onClick={() => setStatusTarget(work)}
                             title="Update Work Status"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400"
                           >
                             <CheckCircle2 className="h-4 w-4" />
                           </button>
@@ -548,7 +548,7 @@ export function WorksPage() {
                               setIsFormOpen(true);
                             }}
                             title="Edit Work"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-navy-50 hover:text-navy-800"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-yellow-400/50 hover:bg-yellow-400/10 hover:text-yellow-400"
                           >
                             <Edit3 className="h-4 w-4" />
                           </button>
@@ -557,7 +557,7 @@ export function WorksPage() {
                               type="button"
                               onClick={() => void handleDeleteWork(work)}
                               title="Delete Work"
-                              className="rounded-lg border border-slate-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                              className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -571,13 +571,13 @@ export function WorksPage() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="divide-y divide-slate-100 lg:hidden">
+            <div className="divide-y divide-zinc-800 lg:hidden">
               {items.map((work) => (
                 <div key={work._id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-navy-800">
+                        <span className="font-mono text-xs font-bold text-yellow-400">
                           {work.workNumber}
                         </span>
                         <span
@@ -590,17 +590,17 @@ export function WorksPage() {
                       </div>
                       <Link
                         to={`/works/${work._id}`}
-                        className="mt-1 block text-sm font-bold text-navy-900 hover:underline"
+                        className="mt-1 block text-sm font-bold text-white hover:text-yellow-400 hover:underline"
                       >
                         {work.title}
                       </Link>
-                      <p className="text-xs text-slate-500">{work.customerId?.name}</p>
+                      <p className="text-xs text-zinc-400">{work.customerId?.name}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-navy-900">
+                      <p className="text-sm font-bold text-white">
                         {formatCurrency(work.totalAmount)}
                       </p>
-                      <p className="text-[11px] text-amber-700">
+                      <p className="text-[11px] text-amber-300">
                         Bal: {formatCurrency(work.balanceAmount)}
                       </p>
                     </div>
@@ -608,21 +608,21 @@ export function WorksPage() {
                   <div className="flex flex-wrap gap-2">
                     <Link
                       to={`/works/${work._id}`}
-                      className="flex-1 rounded-lg border border-slate-200 py-1.5 text-center text-xs font-semibold text-navy-800"
+                      className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-center text-xs font-semibold text-yellow-400"
                     >
                       History
                     </Link>
                     <button
                       type="button"
                       onClick={() => setAssignTarget(work)}
-                      className="flex-1 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-slate-700"
+                      className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-zinc-200"
                     >
                       Assign
                     </button>
                     <button
                       type="button"
                       onClick={() => setStatusTarget(work)}
-                      className="flex-1 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-emerald-700"
+                      className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-emerald-400"
                     >
                       Status
                     </button>
@@ -633,7 +633,7 @@ export function WorksPage() {
                         setEditingWork(work);
                         setIsFormOpen(true);
                       }}
-                      className="flex-1 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-slate-700"
+                      className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-zinc-200"
                     >
                       Edit
                     </button>
@@ -645,11 +645,11 @@ export function WorksPage() {
         )}
 
         {pagination && pagination.totalItems > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-950/60 px-5 py-3 text-xs text-zinc-400">
             <div className="flex items-center gap-3">
               <span>
-                Page <strong className="text-navy-900">{pagination.page}</strong> of{' '}
-                <strong className="text-navy-900">{pagination.totalPages}</strong> (
+                Page <strong className="text-yellow-400">{pagination.page}</strong> of{' '}
+                <strong className="text-white">{pagination.totalPages}</strong> (
                 {pagination.totalItems} work{pagination.totalItems === 1 ? '' : 's'})
               </span>
               <select
@@ -658,7 +658,7 @@ export function WorksPage() {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200"
               >
                 <option value={10}>10 / page</option>
                 <option value={25}>25 / page</option>
@@ -670,7 +670,7 @@ export function WorksPage() {
                 type="button"
                 disabled={!pagination.hasPrevPage}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Previous
@@ -679,7 +679,7 @@ export function WorksPage() {
                 type="button"
                 disabled={!pagination.hasNextPage}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

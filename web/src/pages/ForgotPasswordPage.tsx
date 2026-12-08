@@ -102,24 +102,24 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-4 py-10 text-zinc-100">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-800 text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400 text-zinc-950">
             <Zap className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-navy-900">Electrical Service Manager</h1>
-            <p className="text-xs text-slate-500">Account Recovery</p>
+            <h1 className="text-lg font-bold text-white">Electrical Service Manager</h1>
+            <p className="text-xs text-yellow-400">Account Recovery</p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 shadow-card">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-navy-900">
+            <h2 className="text-xl font-bold text-white">
               {step === 'request' ? 'Forgot Admin Password' : 'Reset Your Password'}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-zinc-400">
               {step === 'request'
                 ? 'Enter your admin email address to generate a single-use password reset token.'
                 : 'Enter the reset token and choose a strong new password (minimum 8 characters).'}
@@ -127,15 +127,17 @@ export function ForgotPasswordPage() {
           </div>
 
           {infoMessage && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-navy-800">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-sm text-yellow-200">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
               <span>{infoMessage}</span>
             </div>
           )}
 
           {devResetToken && step === 'reset' && (
-            <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-              <p className="font-semibold">Development Reset Token (No SMTP Configured)</p>
+            <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              <p className="font-semibold text-amber-300">
+                Development Reset Token (No SMTP Configured)
+              </p>
               <p className="mt-1 break-all font-mono">{devResetToken}</p>
             </div>
           )}
@@ -143,9 +145,9 @@ export function ForgotPasswordPage() {
           {errorMessage && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -153,11 +155,11 @@ export function ForgotPasswordPage() {
           {step === 'request' ? (
             <form onSubmit={handleRequestReset} className="space-y-5" noValidate>
               <div>
-                <label htmlFor="reset-email" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="reset-email" className="mb-1.5 block text-sm font-medium text-zinc-300">
                   Admin Email
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="reset-email"
                     type="email"
@@ -165,7 +167,7 @@ export function ForgotPasswordPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@electricalservice.local"
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-10 pr-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
                   />
                 </div>
               </div>
@@ -173,7 +175,7 @@ export function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-900 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? 'Generating Reset Token...' : 'Request Reset Token'}
               </button>
@@ -184,7 +186,7 @@ export function ForgotPasswordPage() {
                   setErrorMessage(null);
                   setStep('reset');
                 }}
-                className="w-full text-center text-xs font-medium text-navy-700 hover:underline"
+                className="w-full text-center text-xs font-medium text-yellow-400 hover:underline"
               >
                 Already have a reset token? Enter it here
               </button>
@@ -192,11 +194,11 @@ export function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleResetPassword} className="space-y-4" noValidate>
               <div>
-                <label htmlFor="reset-token" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="reset-token" className="mb-1.5 block text-sm font-medium text-zinc-300">
                   Reset Token
                 </label>
                 <div className="relative">
-                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="reset-token"
                     type="text"
@@ -204,17 +206,17 @@ export function ForgotPasswordPage() {
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
                     placeholder="Paste reset token"
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-10 pr-3.5 font-mono text-xs text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="new-password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="new-password" className="mb-1.5 block text-sm font-medium text-zinc-300">
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="new-password"
                     type={showNewPassword ? 'text' : 'password'}
@@ -222,13 +224,13 @@ export function ForgotPasswordPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-10 pr-11 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword((prev) => !prev)}
                     aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-yellow-400"
                   >
                     {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -238,12 +240,12 @@ export function ForgotPasswordPage() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-zinc-300"
                 >
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="confirm-password"
                     type={showNewPassword ? 'text' : 'password'}
@@ -251,7 +253,7 @@ export function ForgotPasswordPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-10 pr-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
                   />
                 </div>
               </div>
@@ -259,7 +261,7 @@ export function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-900 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? 'Resetting Password...' : 'Reset Password'}
               </button>
@@ -270,17 +272,17 @@ export function ForgotPasswordPage() {
                   setErrorMessage(null);
                   setStep('request');
                 }}
-                className="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-700"
+                className="w-full text-center text-xs font-medium text-zinc-400 hover:text-zinc-200"
               >
                 Request a new token
               </button>
             </form>
           )}
 
-          <div className="mt-6 border-t border-slate-100 pt-5">
+          <div className="mt-6 border-t border-zinc-800 pt-5">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-700 hover:text-navy-900"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-400 hover:text-yellow-300"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Admin Sign In

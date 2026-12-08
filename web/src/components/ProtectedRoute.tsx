@@ -3,9 +3,9 @@ import { useAuth } from '../context/AuthContext';
 
 function FullScreenLoader() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-navy-200 border-t-navy-800" />
-      <p className="mt-4 text-sm font-medium text-slate-600">Verifying admin session...</p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-4">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-zinc-800 border-t-yellow-400" />
+      <p className="mt-4 text-sm font-medium text-zinc-400">Verifying admin session...</p>
     </div>
   );
 }

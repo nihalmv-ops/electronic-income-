@@ -35,20 +35,18 @@ export function EmployeeWorkHistoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
     >
-      <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <Briefcase className="h-5 w-5 text-navy-800" />
+            <Briefcase className="h-5 w-5 text-yellow-400" />
             <div>
-              <h2 className="text-base font-bold text-navy-900">
-                Employee Work History
-              </h2>
+              <h2 className="text-base font-bold text-white">Employee Work History</h2>
               {data?.employee && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-400">
                   {data.employee.employeeCode} &bull; {data.employee.name} (
                   {formatEnumLabel(data.employee.role)})
                 </p>
@@ -58,7 +56,7 @@ export function EmployeeWorkHistoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-yellow-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -68,51 +66,54 @@ export function EmployeeWorkHistoryModal({
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="h-14 animate-pulse rounded-lg bg-slate-100" />
+                <div key={n} className="h-14 animate-pulse rounded-lg bg-zinc-800" />
               ))}
             </div>
           ) : !data || data.works.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
+            <p className="py-8 text-center text-sm text-zinc-400">
               No repair jobs assigned to this employee yet.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-zinc-800">
               {data.works.map((work) => (
-                <div key={work._id} className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+                <div
+                  key={work._id}
+                  className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       <Link
                         to={`/works/${work._id}`}
                         onClick={onClose}
-                        className="font-mono text-xs font-bold text-navy-800 hover:underline"
+                        className="font-mono text-xs font-bold text-yellow-400 hover:underline"
                       >
                         {work.workNumber}
                       </Link>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                      <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
                         {work.status === 'pending' ? 'New' : formatEnumLabel(work.status)}
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           work.isCurrentlyAssigned
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-emerald-500/10 text-emerald-300'
+                            : 'bg-zinc-800 text-zinc-400'
                         }`}
                       >
                         {work.isCurrentlyAssigned ? 'Currently Assigned' : 'Past Assignment'}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-navy-900">{work.title}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-1 text-sm font-semibold text-white">{work.title}</p>
+                    <p className="text-xs text-zinc-400">
                       Customer: {work.customerId?.name ?? 'Unknown'} &bull; Registered:{' '}
                       {formatDate(work.registrationDate)}
                       {work.workingDays > 0 ? ` • ${work.workingDays} working day(s)` : ''}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-navy-900">
+                    <p className="text-sm font-bold text-white">
                       {formatCurrency(work.totalAmount)}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-zinc-400">
                       {formatEnumLabel(work.paymentStatus)}
                     </p>
                   </div>

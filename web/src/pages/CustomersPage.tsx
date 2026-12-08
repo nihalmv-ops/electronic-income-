@@ -47,7 +47,6 @@ export function CustomersPage() {
   const [archiveTarget, setArchiveTarget] = useState<CustomerRecord | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -152,13 +151,13 @@ export function CustomersPage() {
   return (
     <div className="space-y-6">
       {/* Header & CTA */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4 shadow-card">
         <div>
           <div className="flex items-center gap-2.5">
-            <Users className="h-5 w-5 text-navy-800" />
-            <h2 className="text-lg font-bold text-navy-900">Customer Directory</h2>
+            <Users className="h-5 w-5 text-yellow-400" />
+            <h2 className="text-lg font-bold text-white">Customer Directory</h2>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-400">
             Register customers manually, monitor pending balances, and inspect full service history.
           </p>
         </div>
@@ -166,10 +165,10 @@ export function CustomersPage() {
         <div className="flex flex-wrap items-center gap-3">
           {counts && (
             <div className="hidden items-center gap-2 text-xs sm:flex">
-              <span className="rounded-full bg-navy-50 px-2.5 py-1 font-semibold text-navy-800">
+              <span className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 font-semibold text-yellow-300">
                 Active: {counts.active}
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
+              <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-semibold text-zinc-300">
                 Archived: {counts.archived}
               </span>
             </div>
@@ -178,7 +177,7 @@ export function CustomersPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-900"
+            className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 shadow-sm transition hover:bg-yellow-300"
           >
             <Plus className="h-4 w-4" />
             Add Customer
@@ -188,12 +187,12 @@ export function CustomersPage() {
 
       {/* Success Banner */}
       {bannerMessage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           <span>{bannerMessage}</span>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-semibold text-emerald-400 hover:underline"
           >
             Dismiss
           </button>
@@ -201,24 +200,24 @@ export function CustomersPage() {
       )}
 
       {/* Search & Filter Controls */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-card">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
           {/* Search Input */}
           <div className="relative xl:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by customer name, phone, or ID (e.g. CUST-0001)..."
               aria-label="Search customers"
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-10 pr-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
             />
           </div>
 
           {/* Location Filter */}
           <div className="relative xl:col-span-3">
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <select
               value={selectedLocation}
               onChange={(e) => {
@@ -226,7 +225,7 @@ export function CustomersPage() {
                 setPage(1);
               }}
               aria-label="Filter by location"
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-700 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-200 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
             >
               <option value="">All Locations</option>
               {locations.map((loc) => (
@@ -239,7 +238,7 @@ export function CustomersPage() {
 
           {/* Status Filter */}
           <div className="relative xl:col-span-2">
-            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <select
               value={statusFilter}
               onChange={(e) => {
@@ -247,7 +246,7 @@ export function CustomersPage() {
                 setPage(1);
               }}
               aria-label="Filter by customer status"
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-700 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-200 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
             >
               <option value="active">Active Only</option>
               <option value="archived">Archived Only</option>
@@ -257,7 +256,7 @@ export function CustomersPage() {
 
           {/* Pending Payment Toggle */}
           <div className="flex items-center justify-between gap-2 xl:col-span-2">
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 w-full justify-center">
+            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50">
               <input
                 type="checkbox"
                 checked={pendingOnly}
@@ -265,7 +264,7 @@ export function CustomersPage() {
                   setPendingOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-navy-800 focus:ring-navy-700"
+                className="h-4 w-4 rounded border-zinc-600 accent-yellow-400"
               />
               <span>Pending Dues</span>
             </label>
@@ -273,14 +272,14 @@ export function CustomersPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-            <span className="text-slate-500">
+          <div className="mt-3 flex items-center justify-between border-t border-zinc-800 pt-3 text-xs">
+            <span className="text-zinc-400">
               Showing filtered results ({pagination?.totalItems ?? 0} found)
             </span>
             <button
               type="button"
               onClick={resetFilters}
-              className="font-semibold text-navy-700 hover:underline"
+              className="font-semibold text-yellow-400 hover:underline"
             >
               Reset all filters
             </button>
@@ -292,16 +291,16 @@ export function CustomersPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-4 text-sm text-rose-300"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <AlertTriangle className="h-5 w-5 text-rose-400" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => void fetchCustomers()}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
           >
             Retry
           </button>
@@ -309,18 +308,18 @@ export function CustomersPage() {
       )}
 
       {/* Customer Table (Desktop) & Cards (Mobile) */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-card">
         {isLoading ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4, 5].map((row) => (
-              <div key={row} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+              <div key={row} className="h-12 animate-pulse rounded-lg bg-zinc-800" />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <Users className="mx-auto h-10 w-10 text-slate-300" />
-            <h3 className="mt-3 text-base font-semibold text-navy-900">No customers found</h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <Users className="mx-auto h-10 w-10 text-zinc-600" />
+            <h3 className="mt-3 text-base font-semibold text-white">No customers found</h3>
+            <p className="mt-1 text-sm text-zinc-400">
               {hasActiveFilters
                 ? 'Try clearing or adjusting your search and filter criteria.'
                 : 'Register your first electrical service customer to get started.'}
@@ -329,7 +328,7 @@ export function CustomersPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900"
+                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-yellow-300"
               >
                 <Plus className="h-4 w-4" />
                 Add Customer
@@ -342,7 +341,7 @@ export function CustomersPage() {
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-zinc-800 bg-zinc-950/70 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     <th className="px-5 py-3.5">Customer ID</th>
                     <th className="px-5 py-3.5">Customer Name</th>
                     <th className="px-5 py-3.5">Phone Number</th>
@@ -353,43 +352,43 @@ export function CustomersPage() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-zinc-800">
                   {items.map((customer) => (
-                    <tr key={customer._id} className="transition hover:bg-slate-50/80">
-                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold text-navy-800">
+                    <tr key={customer._id} className="transition hover:bg-zinc-800/40">
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold text-yellow-400">
                         {customer.customerId}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
                           <Link
                             to={`/customers/${customer._id}`}
-                            className="font-semibold text-navy-900 hover:text-navy-700 hover:underline"
+                            className="font-semibold text-white hover:text-yellow-400 hover:underline"
                           >
                             {customer.name}
                           </Link>
                           {customer.isArchived && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
                               Archived
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-slate-700">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-zinc-300">
                         {customer.phone}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600">
+                      <td className="px-5 py-3.5 text-zinc-400">
                         {customer.location || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-xs text-slate-500">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-400">
                         {formatDate(customer.registrationDate || customer.createdAt)}
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-center font-semibold text-navy-900">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-center font-semibold text-white">
                         {customer.totalWorks}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold">
                         <span
                           className={
-                            customer.pendingPayment > 0 ? 'text-amber-700' : 'text-emerald-700'
+                            customer.pendingPayment > 0 ? 'text-amber-300' : 'text-emerald-400'
                           }
                         >
                           {formatCurrency(customer.pendingPayment)}
@@ -400,7 +399,7 @@ export function CustomersPage() {
                           <Link
                             to={`/customers/${customer._id}`}
                             title="View customer profile"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:border-navy-200 hover:bg-navy-50 hover:text-navy-800"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 transition hover:border-yellow-400/50 hover:bg-yellow-400/10 hover:text-yellow-400"
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -408,7 +407,7 @@ export function CustomersPage() {
                             type="button"
                             onClick={() => openEditModal(customer)}
                             title="Edit customer"
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:border-navy-200 hover:bg-navy-50 hover:text-navy-800"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 transition hover:border-yellow-400/50 hover:bg-yellow-400/10 hover:text-yellow-400"
                           >
                             <Edit3 className="h-4 w-4" />
                           </button>
@@ -416,10 +415,10 @@ export function CustomersPage() {
                             type="button"
                             onClick={() => setArchiveTarget(customer)}
                             title={customer.isArchived ? 'Restore customer' : 'Archive customer'}
-                            className={`rounded-lg border border-slate-200 p-1.5 transition ${
+                            className={`rounded-lg border border-zinc-700 p-1.5 transition ${
                               customer.isArchived
-                                ? 'text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50'
-                                : 'text-amber-700 hover:border-amber-200 hover:bg-amber-50'
+                                ? 'text-emerald-400 hover:border-emerald-500/40 hover:bg-emerald-500/10'
+                                : 'text-amber-300 hover:border-amber-500/40 hover:bg-amber-500/10'
                             }`}
                           >
                             {customer.isArchived ? (
@@ -437,36 +436,36 @@ export function CustomersPage() {
             </div>
 
             {/* Mobile / Tablet Cards */}
-            <div className="divide-y divide-slate-100 lg:hidden">
+            <div className="divide-y divide-zinc-800 lg:hidden">
               {items.map((customer) => (
                 <div key={customer._id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-navy-800">
+                        <span className="font-mono text-xs font-semibold text-yellow-400">
                           {customer.customerId}
                         </span>
                         {customer.isArchived && (
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                          <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
                             Archived
                           </span>
                         )}
                       </div>
                       <Link
                         to={`/customers/${customer._id}`}
-                        className="mt-0.5 block text-base font-bold text-navy-900 hover:underline"
+                        className="mt-0.5 block text-base font-bold text-white hover:text-yellow-400 hover:underline"
                       >
                         {customer.name}
                       </Link>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-zinc-400">
                         {customer.phone} &bull; {customer.location || 'No location'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] text-slate-400">Pending</p>
+                      <p className="text-[11px] text-zinc-500">Pending</p>
                       <p
                         className={`text-sm font-bold ${
-                          customer.pendingPayment > 0 ? 'text-amber-700' : 'text-emerald-700'
+                          customer.pendingPayment > 0 ? 'text-amber-300' : 'text-emerald-400'
                         }`}
                       >
                         {formatCurrency(customer.pendingPayment)}
@@ -474,11 +473,11 @@ export function CustomersPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>
                       Registered: {formatDate(customer.registrationDate || customer.createdAt)}
                     </span>
-                    <span className="font-semibold text-navy-900">
+                    <span className="font-semibold text-white">
                       {customer.totalWorks} work(s)
                     </span>
                   </div>
@@ -486,7 +485,7 @@ export function CustomersPage() {
                   <div className="flex items-center gap-2 pt-1">
                     <Link
                       to={`/customers/${customer._id}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-navy-800 hover:bg-navy-50"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-yellow-400 hover:bg-yellow-400/10"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       View
@@ -494,7 +493,7 @@ export function CustomersPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(customer)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       Edit
@@ -502,7 +501,7 @@ export function CustomersPage() {
                     <button
                       type="button"
                       onClick={() => setArchiveTarget(customer)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/10"
                     >
                       {customer.isArchived ? (
                         <>
@@ -525,11 +524,11 @@ export function CustomersPage() {
 
         {/* Pagination Footer */}
         {pagination && pagination.totalItems > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-950/60 px-5 py-3 text-xs text-zinc-400">
             <div className="flex items-center gap-3">
               <span>
-                Page <strong className="text-navy-900">{pagination.page}</strong> of{' '}
-                <strong className="text-navy-900">{pagination.totalPages}</strong> (
+                Page <strong className="text-yellow-400">{pagination.page}</strong> of{' '}
+                <strong className="text-white">{pagination.totalPages}</strong> (
                 {pagination.totalItems} customer{pagination.totalItems === 1 ? '' : 's'})
               </span>
               <select
@@ -539,7 +538,7 @@ export function CustomersPage() {
                   setPage(1);
                 }}
                 aria-label="Customers per page"
-                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700"
+                className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs font-medium text-zinc-200"
               >
                 <option value={10}>10 / page</option>
                 <option value={25}>25 / page</option>
@@ -552,7 +551,7 @@ export function CustomersPage() {
                 type="button"
                 disabled={!pagination.hasPrevPage}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-semibold text-zinc-200 hover:border-yellow-400/50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Previous
@@ -561,7 +560,7 @@ export function CustomersPage() {
                 type="button"
                 disabled={!pagination.hasNextPage}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-semibold text-zinc-200 hover:border-yellow-400/50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

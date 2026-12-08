@@ -67,6 +67,9 @@ function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+const INPUT_CLASS =
+  'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20';
+
 export function WorkFormModal({
   isOpen,
   mode,
@@ -82,7 +85,9 @@ export function WorkFormModal({
   const [description, setDescription] = useState('');
   const [serviceType, setServiceType] = useState<WorkServiceType>('wiring');
   const [priority, setPriority] = useState<WorkPriority>('medium');
-  const [status, setStatus] = useState<'new' | 'assigned' | 'in_progress' | 'completed' | 'cancelled'>('new');
+  const [status, setStatus] = useState<
+    'new' | 'assigned' | 'in_progress' | 'completed' | 'cancelled'
+  >('new');
   const [locationAddress, setLocationAddress] = useState('');
   const [addressTouched, setAddressTouched] = useState(false);
 
@@ -100,11 +105,12 @@ export function WorkFormModal({
   const [discount, setDiscount] = useState('0');
   const [notes, setNotes] = useState('');
 
-  // Quick add technician sub-form
   const [showQuickEmployee, setShowQuickEmployee] = useState(false);
   const [empName, setEmpName] = useState('');
   const [empPhone, setEmpPhone] = useState('');
-  const [empRole, setEmpRole] = useState<'electrician' | 'senior_electrician' | 'helper' | 'technician'>('electrician');
+  const [empRole, setEmpRole] = useState<
+    'electrician' | 'senior_electrician' | 'helper' | 'technician'
+  >('electrician');
   const [empSalaryType, setEmpSalaryType] = useState<'monthly' | 'daily'>('monthly');
   const [empBaseSalary, setEmpBaseSalary] = useState('15000');
   const [isAddingEmp, setIsAddingEmp] = useState(false);
@@ -375,18 +381,18 @@ export function WorkFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="work-modal-title"
     >
-      <div className="max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+      <div className="max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-6 py-4">
           <div>
-            <h2 id="work-modal-title" className="text-lg font-bold text-navy-900">
+            <h2 id="work-modal-title" className="text-lg font-bold text-white">
               {mode === 'create' ? 'Register Electrical Repair Work' : 'Edit Repair Work'}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-400">
               {mode === 'create'
                 ? 'Work ID is assigned automatically; payments are recorded separately.'
                 : `Updating ${initialWork?.workNumber ?? ''}`}
@@ -396,7 +402,7 @@ export function WorkFormModal({
             type="button"
             onClick={onClose}
             aria-label="Close work form"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-yellow-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -404,12 +410,12 @@ export function WorkFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-6 p-6" noValidate>
           {/* Metadata strip */}
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-navy-100 bg-navy-50/70 p-3.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-3.5 sm:grid-cols-2">
             <div className="flex items-center gap-2.5">
-              <Hash className="h-4 w-4 text-navy-700" />
+              <Hash className="h-4 w-4 text-yellow-400" />
               <div>
-                <p className="text-[11px] font-semibold uppercase text-slate-500">Work ID</p>
-                <p className="font-mono text-xs font-bold text-navy-900">
+                <p className="text-[11px] font-semibold uppercase text-zinc-400">Work ID</p>
+                <p className="font-mono text-xs font-bold text-yellow-300">
                   {mode === 'edit' && initialWork
                     ? initialWork.workNumber
                     : 'Auto-generated (WRK-XXXX)'}
@@ -417,12 +423,12 @@ export function WorkFormModal({
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <Calendar className="h-4 w-4 text-navy-700" />
+              <Calendar className="h-4 w-4 text-yellow-400" />
               <div>
-                <p className="text-[11px] font-semibold uppercase text-slate-500">
+                <p className="text-[11px] font-semibold uppercase text-zinc-400">
                   Registration Date
                 </p>
-                <p className="text-xs font-semibold text-navy-900">
+                <p className="text-xs font-semibold text-white">
                   {mode === 'edit' && initialWork
                     ? formatDate(initialWork.registrationDate || initialWork.createdAt)
                     : formatDate(new Date())}
@@ -434,9 +440,9 @@ export function WorkFormModal({
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -444,15 +450,18 @@ export function WorkFormModal({
           {/* Core Job Details */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="work-customer" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Customer <span className="text-rose-600">*</span>
+              <label
+                htmlFor="work-customer"
+                className="mb-1.5 block text-sm font-medium text-zinc-300"
+              >
+                Customer <span className="text-rose-400">*</span>
               </label>
               <select
                 id="work-customer"
                 required
                 value={customerId}
                 onChange={(e) => handleCustomerSelect(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                className={INPUT_CLASS}
               >
                 <option value="">Select registered customer...</option>
                 {customers.map((c) => (
@@ -464,8 +473,8 @@ export function WorkFormModal({
             </div>
 
             <div>
-              <label htmlFor="work-title" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Work Title <span className="text-rose-600">*</span>
+              <label htmlFor="work-title" className="mb-1.5 block text-sm font-medium text-zinc-300">
+                Work Title <span className="text-rose-400">*</span>
               </label>
               <input
                 id="work-title"
@@ -474,19 +483,22 @@ export function WorkFormModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Main Distribution Board Replacement"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor="work-service" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="work-service"
+                className="mb-1.5 block text-sm font-medium text-zinc-300"
+              >
                 Service Type
               </label>
               <select
                 id="work-service"
                 value={serviceType}
                 onChange={(e) => setServiceType(e.target.value as WorkServiceType)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none"
+                className={INPUT_CLASS}
               >
                 {[
                   'wiring',
@@ -507,7 +519,10 @@ export function WorkFormModal({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="work-status" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="work-status"
+                  className="mb-1.5 block text-sm font-medium text-zinc-300"
+                >
                   Work Status
                 </label>
                 <select
@@ -515,10 +530,15 @@ export function WorkFormModal({
                   value={status}
                   onChange={(e) =>
                     setStatus(
-                      e.target.value as 'new' | 'assigned' | 'in_progress' | 'completed' | 'cancelled'
+                      e.target.value as
+                        | 'new'
+                        | 'assigned'
+                        | 'in_progress'
+                        | 'completed'
+                        | 'cancelled'
                     )
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none"
+                  className={INPUT_CLASS}
                 >
                   <option value="new">New</option>
                   <option value="assigned">Assigned</option>
@@ -528,14 +548,17 @@ export function WorkFormModal({
                 </select>
               </div>
               <div>
-                <label htmlFor="work-priority" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="work-priority"
+                  className="mb-1.5 block text-sm font-medium text-zinc-300"
+                >
                   Priority
                 </label>
                 <select
                   id="work-priority"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as WorkPriority)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none"
+                  className={INPUT_CLASS}
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -546,8 +569,11 @@ export function WorkFormModal({
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="work-address" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Customer Service Address <span className="text-rose-600">*</span>
+              <label
+                htmlFor="work-address"
+                className="mb-1.5 block text-sm font-medium text-zinc-300"
+              >
+                Customer Service Address <span className="text-rose-400">*</span>
               </label>
               <input
                 id="work-address"
@@ -559,12 +585,12 @@ export function WorkFormModal({
                   setLocationAddress(e.target.value);
                 }}
                 placeholder="Site address where electrical work will be performed"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="work-desc" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="work-desc" className="mb-1.5 block text-sm font-medium text-zinc-300">
                 Work Description
               </label>
               <textarea
@@ -573,17 +599,20 @@ export function WorkFormModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Fault details, scope of repair, safety observations..."
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           {/* Date Tracking */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <h3 className="mb-3 text-sm font-bold text-navy-900">Date &amp; Duration Tracking</h3>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+            <h3 className="mb-3 text-sm font-bold text-white">Date &amp; Duration Tracking</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label htmlFor="work-scheduled" className="mb-1 block text-xs font-medium text-slate-600">
+                <label
+                  htmlFor="work-scheduled"
+                  className="mb-1 block text-xs font-medium text-zinc-400"
+                >
                   Scheduled Date
                 </label>
                 <input
@@ -591,11 +620,11 @@ export function WorkFormModal({
                   type="date"
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-yellow-400 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="work-start" className="mb-1 block text-xs font-medium text-slate-600">
+                <label htmlFor="work-start" className="mb-1 block text-xs font-medium text-zinc-400">
                   Actual Start Date &amp; Time
                 </label>
                 <input
@@ -603,11 +632,11 @@ export function WorkFormModal({
                   type="datetime-local"
                   value={actualStartDate}
                   onChange={(e) => setActualStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-yellow-400 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="work-end" className="mb-1 block text-xs font-medium text-slate-600">
+                <label htmlFor="work-end" className="mb-1 block text-xs font-medium text-zinc-400">
                   Completion Date &amp; Time
                 </label>
                 <input
@@ -615,11 +644,11 @@ export function WorkFormModal({
                   type="datetime-local"
                   value={completedDate}
                   onChange={(e) => setCompletedDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-yellow-400 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="work-days" className="mb-1 block text-xs font-medium text-slate-600">
+                <label htmlFor="work-days" className="mb-1 block text-xs font-medium text-zinc-400">
                   Working Days
                 </label>
                 <input
@@ -629,25 +658,25 @@ export function WorkFormModal({
                   step="0.5"
                   value={workingDays}
                   onChange={(e) => setWorkingDays(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-yellow-400 focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Employee Assignment */}
-          <div className="rounded-xl border border-slate-200 p-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-navy-800" />
-                <h3 className="text-sm font-bold text-navy-900">
+                <Users className="h-4 w-4 text-yellow-400" />
+                <h3 className="text-sm font-bold text-white">
                   Assign Employees ({assignedEmployeeIds.length} selected)
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowQuickEmployee((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-navy-200 bg-navy-50 px-2.5 py-1 text-xs font-semibold text-navy-800 hover:bg-navy-100"
+                className="inline-flex items-center gap-1 rounded-lg border border-yellow-400/30 bg-yellow-400/10 px-2.5 py-1 text-xs font-semibold text-yellow-300 hover:bg-yellow-400/20"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 {showQuickEmployee ? 'Hide Quick Add' : 'Quick Add Technician'}
@@ -655,29 +684,33 @@ export function WorkFormModal({
             </div>
 
             {showQuickEmployee && (
-              <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-lg border border-blue-200 bg-blue-50/50 p-3 sm:grid-cols-5">
+              <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-lg border border-yellow-400/30 bg-yellow-400/5 p-3 sm:grid-cols-5">
                 <input
                   type="text"
                   placeholder="Technician name"
                   value={empName}
                   onChange={(e) => setEmpName(e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                 />
                 <input
                   type="tel"
                   placeholder="Phone number"
                   value={empPhone}
                   onChange={(e) => setEmpPhone(e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                 />
                 <select
                   value={empRole}
                   onChange={(e) =>
                     setEmpRole(
-                      e.target.value as 'electrician' | 'senior_electrician' | 'helper' | 'technician'
+                      e.target.value as
+                        | 'electrician'
+                        | 'senior_electrician'
+                        | 'helper'
+                        | 'technician'
                     )
                   }
-                  className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                  className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-100"
                 >
                   <option value="electrician">Electrician</option>
                   <option value="senior_electrician">Senior Electrician</option>
@@ -688,7 +721,7 @@ export function WorkFormModal({
                   <select
                     value={empSalaryType}
                     onChange={(e) => setEmpSalaryType(e.target.value as 'monthly' | 'daily')}
-                    className="w-1/2 rounded-md border border-slate-300 bg-white px-1.5 py-1.5 text-xs"
+                    className="w-1/2 rounded-md border border-zinc-700 bg-zinc-950 px-1.5 py-1.5 text-xs text-zinc-100"
                   >
                     <option value="monthly">Monthly</option>
                     <option value="daily">Daily</option>
@@ -699,14 +732,14 @@ export function WorkFormModal({
                     placeholder="Pay"
                     value={empBaseSalary}
                     onChange={(e) => setEmpBaseSalary(e.target.value)}
-                    className="w-1/2 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="w-1/2 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-100"
                   />
                 </div>
                 <button
                   type="button"
                   disabled={isAddingEmp}
                   onClick={() => void handleQuickAddEmployee()}
-                  className="rounded-md bg-navy-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-900 disabled:opacity-60"
+                  className="rounded-md bg-yellow-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60"
                 >
                   {isAddingEmp ? 'Adding...' : 'Save Staff'}
                 </button>
@@ -714,8 +747,9 @@ export function WorkFormModal({
             )}
 
             {employees.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                No active employees found yet. Use &ldquo;Quick Add Technician&rdquo; above to add staff.
+              <p className="text-xs text-zinc-400">
+                No active employees found yet. Use &ldquo;Quick Add Technician&rdquo; above to add
+                staff.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -726,19 +760,19 @@ export function WorkFormModal({
                       key={emp._id}
                       className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
                         checked
-                          ? 'border-navy-700 bg-navy-50 text-navy-900'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-yellow-400 bg-yellow-400/10 text-yellow-200'
+                          : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-zinc-600'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleEmployee(emp._id)}
-                        className="h-4 w-4 rounded border-slate-300 text-navy-800"
+                        className="h-4 w-4 rounded border-zinc-600 accent-yellow-400"
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-semibold">{emp.name}</p>
-                        <p className="truncate text-[11px] text-slate-500">
+                        <p className="truncate font-semibold text-white">{emp.name}</p>
+                        <p className="truncate text-[11px] text-zinc-400">
                           {emp.employeeCode} &bull; {formatEnumLabel(emp.role)}
                         </p>
                       </div>
@@ -750,16 +784,16 @@ export function WorkFormModal({
           </div>
 
           {/* Materials Used */}
-          <div className="rounded-xl border border-slate-200 p-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Package className="h-4 w-4 text-navy-800" />
-                <h3 className="text-sm font-bold text-navy-900">Materials Used</h3>
+                <Package className="h-4 w-4 text-yellow-400" />
+                <h3 className="text-sm font-bold text-white">Materials Used</h3>
               </div>
               <button
                 type="button"
                 onClick={addMaterialRow}
-                className="inline-flex items-center gap-1 rounded-lg bg-navy-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-900"
+                className="inline-flex items-center gap-1 rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-yellow-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Material
@@ -767,12 +801,13 @@ export function WorkFormModal({
             </div>
 
             {materials.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-center text-xs text-slate-500">
-                No itemized materials added. You can add material rows or enter summary material amounts below.
+              <p className="rounded-lg border border-dashed border-zinc-800 bg-zinc-950 px-4 py-4 text-center text-xs text-zinc-500">
+                No itemized materials added. You can add material rows or enter summary material
+                amounts below.
               </p>
             ) : (
               <div className="space-y-2.5">
-                <div className="hidden grid-cols-12 gap-2 text-[11px] font-semibold uppercase text-slate-500 sm:grid">
+                <div className="hidden grid-cols-12 gap-2 text-[11px] font-semibold uppercase text-zinc-400 sm:grid">
                   <span className="col-span-4">Material Name</span>
                   <span className="col-span-2">Quantity</span>
                   <span className="col-span-2">Unit Cost</span>
@@ -782,14 +817,14 @@ export function WorkFormModal({
                 {materials.map((row, index) => (
                   <div
                     key={index}
-                    className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50/50 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0"
+                    className="grid grid-cols-1 gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0"
                   >
                     <input
                       type="text"
                       placeholder="e.g. 2.5mm Copper Wire (Roll)"
                       value={row.name}
                       onChange={(e) => updateMaterialRow(index, 'name', e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-4"
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 sm:col-span-4"
                     />
                     <input
                       type="number"
@@ -798,7 +833,7 @@ export function WorkFormModal({
                       placeholder="Qty"
                       value={row.quantity}
                       onChange={(e) => updateMaterialRow(index, 'quantity', e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-2"
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 sm:col-span-2"
                     />
                     <input
                       type="number"
@@ -807,7 +842,7 @@ export function WorkFormModal({
                       placeholder="Unit Cost"
                       value={row.unitCost}
                       onChange={(e) => updateMaterialRow(index, 'unitCost', e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-2"
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 sm:col-span-2"
                     />
                     <input
                       type="number"
@@ -816,13 +851,13 @@ export function WorkFormModal({
                       placeholder="Customer Charge"
                       value={row.customerCharge}
                       onChange={(e) => updateMaterialRow(index, 'customerCharge', e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-3"
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 sm:col-span-3"
                     />
                     <button
                       type="button"
                       onClick={() => removeMaterialRow(index)}
                       aria-label="Remove material"
-                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-rose-600 hover:bg-rose-50 sm:col-span-1"
+                      className="inline-flex items-center justify-center rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:bg-rose-500/10 sm:col-span-1"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -833,14 +868,14 @@ export function WorkFormModal({
           </div>
 
           {/* Financial Charges & Bill Summary */}
-          <div className="rounded-xl border border-navy-200 bg-navy-50/40 p-4">
-            <h3 className="mb-3 text-sm font-bold text-navy-900">
+          <div className="rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-4">
+            <h3 className="mb-3 text-sm font-bold text-yellow-300">
               Charges &amp; Customer Billing Calculation
             </h3>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
                   Material Cost (Internal)
                 </label>
                 <input
@@ -854,12 +889,12 @@ export function WorkFormModal({
                       : manualMaterialCost
                   }
                   onChange={(e) => setManualMaterialCost(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm disabled:bg-slate-100 disabled:text-slate-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 disabled:bg-zinc-900 disabled:text-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
                   Customer Material Charge
                 </label>
                 <input
@@ -873,12 +908,12 @@ export function WorkFormModal({
                       : manualCustomerMaterialCharge
                   }
                   onChange={(e) => setManualCustomerMaterialCharge(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm disabled:bg-slate-100 disabled:text-slate-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 disabled:bg-zinc-900 disabled:text-zinc-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
                   Labour Charge
                 </label>
                 <input
@@ -887,12 +922,12 @@ export function WorkFormModal({
                   step="0.01"
                   value={laborCharge}
                   onChange={(e) => setLaborCharge(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
                   Other Charges
                 </label>
                 <input
@@ -901,12 +936,12 @@ export function WorkFormModal({
                   step="0.01"
                   value={otherCharges}
                   onChange={(e) => setOtherCharges(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-zinc-400">
                   Discount
                 </label>
                 <input
@@ -915,24 +950,24 @@ export function WorkFormModal({
                   step="0.01"
                   value={discount}
                   onChange={(e) => setDiscount(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100"
                 />
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-navy-200/70 pt-3">
-              <div className="flex items-center gap-2 text-xs text-slate-600">
-                <Info className="h-4 w-4 text-navy-700" />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-yellow-400/20 pt-3">
+              <div className="flex items-center gap-2 text-xs text-zinc-300">
+                <Info className="h-4 w-4 text-yellow-400" />
                 <span>
                   Bill = Material Customer Charge + Labour + Other Charges &minus; Discount.
                   Payments are recorded separately.
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-xs font-semibold uppercase text-slate-500">
+                <p className="text-xs font-semibold uppercase text-zinc-400">
                   Total Customer Bill
                 </p>
-                <p className="text-xl font-bold text-navy-900">
+                <p className="text-xl font-bold text-yellow-400">
                   {formatCurrency(financialPreview.totalBill)}
                 </p>
               </div>
@@ -940,7 +975,7 @@ export function WorkFormModal({
           </div>
 
           <div>
-            <label htmlFor="work-notes" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="work-notes" className="mb-1.5 block text-sm font-medium text-zinc-300">
               Internal Notes
             </label>
             <textarea
@@ -949,23 +984,23 @@ export function WorkFormModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Warranty notes, follow-up instructions..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-navy-700 focus:outline-none"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-800 pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-semibold text-zinc-300 hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-navy-800 px-5 py-2 text-sm font-semibold text-white hover:bg-navy-900 disabled:opacity-60"
+              className="rounded-lg bg-yellow-400 px-5 py-2 text-sm font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60"
             >
               {isSubmitting
                 ? 'Saving...'

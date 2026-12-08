@@ -35,18 +35,18 @@ import type {
 import { formatCurrency, formatDate, formatEnumLabel } from '../utils/formatters';
 
 const WORK_STATUS_BADGE: Record<string, string> = {
-  new: 'bg-sky-50 text-sky-700 border-sky-200',
-  assigned: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  in_progress: 'bg-amber-50 text-amber-700 border-amber-200',
-  pending: 'bg-sky-50 text-sky-700 border-sky-200',
-  cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
+  new: 'bg-yellow-400/10 text-yellow-300 border-yellow-400/30',
+  assigned: 'bg-amber-400/10 text-amber-300 border-amber-400/30',
+  completed: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  in_progress: 'bg-yellow-400/15 text-yellow-300 border-yellow-400/40',
+  pending: 'bg-yellow-400/10 text-yellow-300 border-yellow-400/30',
+  cancelled: 'bg-zinc-800 text-zinc-400 border-zinc-700',
 };
 
 const PAYMENT_STATUS_BADGE: Record<string, string> = {
-  paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  partial: 'bg-amber-50 text-amber-700 border-amber-200',
-  unpaid: 'bg-rose-50 text-rose-700 border-rose-200',
+  paid: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  partial: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+  unpaid: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
 };
 
 export function CustomerProfilePage() {
@@ -153,23 +153,23 @@ export function CustomerProfilePage() {
       <div className="space-y-4">
         <Link
           to="/customers"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 hover:text-navy-900"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-400 hover:text-yellow-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Customers
         </Link>
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-300"
         >
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <AlertTriangle className="h-5 w-5 text-rose-400" />
             <span>{profileError}</span>
           </div>
           <button
             type="button"
             onClick={() => void loadProfile()}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
           >
             Retry
           </button>
@@ -187,7 +187,7 @@ export function CustomerProfilePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to="/customers"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 hover:text-navy-900"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-400 hover:text-yellow-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Customers
@@ -198,7 +198,7 @@ export function CustomerProfilePage() {
             <button
               type="button"
               onClick={() => setIsEditOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50 hover:text-yellow-400"
             >
               <Edit3 className="h-3.5 w-3.5" />
               Edit Customer
@@ -206,10 +206,10 @@ export function CustomerProfilePage() {
             <button
               type="button"
               onClick={() => setArchiveTarget(customer)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold ${
                 customer.isArchived
-                  ? 'bg-emerald-700 hover:bg-emerald-800'
-                  : 'bg-amber-600 hover:bg-amber-700'
+                  ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+                  : 'bg-yellow-400 text-zinc-950 hover:bg-yellow-300'
               }`}
             >
               {customer.isArchived ? (
@@ -229,12 +229,12 @@ export function CustomerProfilePage() {
       </div>
 
       {bannerMessage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           <span>{bannerMessage}</span>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-semibold text-emerald-400 hover:underline"
           >
             Dismiss
           </button>
@@ -242,41 +242,41 @@ export function CustomerProfilePage() {
       )}
 
       {/* Customer Details Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-card">
         {isLoadingProfile || !customer ? (
           <div className="space-y-4">
-            <div className="h-7 w-56 animate-pulse rounded bg-slate-200" />
+            <div className="h-7 w-56 animate-pulse rounded bg-zinc-800" />
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+                <div key={n} className="h-12 animate-pulse rounded-lg bg-zinc-800" />
               ))}
             </div>
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800 pb-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="rounded-md bg-navy-900 px-2.5 py-1 font-mono text-xs font-bold text-white">
+                  <span className="rounded-md bg-yellow-400 px-2.5 py-1 font-mono text-xs font-bold text-zinc-950">
                     {customer.customerId}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                       customer.isArchived
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-emerald-50 text-emerald-700'
+                        ? 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                        : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                     }`}
                   >
                     {customer.isArchived ? 'Archived' : 'Active'}
                   </span>
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-navy-900">{customer.name}</h2>
+                <h2 className="mt-2 text-2xl font-bold text-white">{customer.name}</h2>
               </div>
 
               <div className="text-left sm:text-right">
-                <p className="text-xs font-medium text-slate-400">Registration Date</p>
-                <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900">
-                  <Calendar className="h-4 w-4 text-navy-700" />
+                <p className="text-xs font-medium text-zinc-500">Registration Date</p>
+                <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                  <Calendar className="h-4 w-4 text-yellow-400" />
                   {formatDate(customer.registrationDate || customer.createdAt)}
                 </p>
               </div>
@@ -284,42 +284,42 @@ export function CustomerProfilePage() {
 
             <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Phone Number</p>
-                  <p className="text-sm font-semibold text-navy-900">{customer.phone}</p>
+                  <p className="text-xs font-medium text-zinc-400">Phone Number</p>
+                  <p className="text-sm font-semibold text-white">{customer.phone}</p>
                   {customer.alternatePhone && (
-                    <p className="text-xs text-slate-500">Alt: {customer.alternatePhone}</p>
+                    <p className="text-xs text-zinc-400">Alt: {customer.alternatePhone}</p>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Location &amp; Address</p>
-                  <p className="text-sm font-semibold text-navy-900">
+                  <p className="text-xs font-medium text-zinc-400">Location &amp; Address</p>
+                  <p className="text-sm font-semibold text-white">
                     {customer.location || 'Not specified'}
                   </p>
-                  <p className="text-xs text-slate-600">{customer.address}</p>
+                  <p className="text-xs text-zinc-400">{customer.address}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Email</p>
-                  <p className="text-sm font-semibold text-navy-900">
+                  <p className="text-xs font-medium text-zinc-400">Email</p>
+                  <p className="text-sm font-semibold text-white">
                     {customer.email || 'Not provided'}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3 md:col-span-2 lg:col-span-3">
-                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" />
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Notes</p>
-                  <p className="text-sm text-slate-700">
+                  <p className="text-xs font-medium text-zinc-400">Notes</p>
+                  <p className="text-sm text-zinc-300">
                     {customer.notes || 'No notes recorded for this customer.'}
                   </p>
                 </div>
@@ -336,7 +336,7 @@ export function CustomerProfilePage() {
             title="Total Repair Works"
             value={String(summary?.totalWorks ?? 0)}
             icon={Wrench}
-            tone="navy"
+            tone="yellow"
             loading={isLoadingProfile}
           />
           <StatCard
@@ -357,7 +357,7 @@ export function CustomerProfilePage() {
             title="Total Billed"
             value={formatCurrency(summary?.totalBilledAmount ?? 0)}
             icon={DollarSign}
-            tone="navy"
+            tone="yellow"
             loading={isLoadingProfile}
           />
           <StatCard
@@ -379,13 +379,13 @@ export function CustomerProfilePage() {
       </section>
 
       {/* Repair History */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-card">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
           <div className="flex items-center gap-2">
-            <Wrench className="h-4 w-4 text-navy-800" />
-            <h3 className="text-base font-bold text-navy-900">Repair History</h3>
+            <Wrench className="h-4 w-4 text-yellow-400" />
+            <h3 className="text-base font-bold text-white">Repair History</h3>
           </div>
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-zinc-400">
             {worksPagination?.totalItems ?? 0} total work(s)
           </span>
         </div>
@@ -393,18 +393,18 @@ export function CustomerProfilePage() {
         {isLoadingWorks ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-10 animate-pulse rounded bg-slate-100" />
+              <div key={n} className="h-10 animate-pulse rounded bg-zinc-800" />
             ))}
           </div>
         ) : works.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-slate-500">
+          <div className="px-6 py-10 text-center text-sm text-zinc-400">
             No repair works recorded for this customer yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-zinc-800 bg-zinc-950/70 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   <th className="px-5 py-3">Work #</th>
                   <th className="px-5 py-3">Title &amp; Service</th>
                   <th className="px-5 py-3">Status</th>
@@ -415,17 +415,17 @@ export function CustomerProfilePage() {
                   <th className="px-5 py-3">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800">
                 {works.map((work) => (
-                  <tr key={work._id} className="hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-5 py-3 font-mono text-xs font-semibold text-navy-800">
+                  <tr key={work._id} className="hover:bg-zinc-800/40">
+                    <td className="whitespace-nowrap px-5 py-3 font-mono text-xs font-semibold text-yellow-400">
                       <Link to={`/works/${work._id}`} className="hover:underline">
                         {work.workNumber}
                       </Link>
                     </td>
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-navy-900">{work.title}</p>
-                      <p className="text-xs text-slate-500">{formatEnumLabel(work.serviceType)}</p>
+                      <p className="font-semibold text-white">{work.title}</p>
+                      <p className="text-xs text-zinc-400">{formatEnumLabel(work.serviceType)}</p>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <span
@@ -433,7 +433,7 @@ export function CustomerProfilePage() {
                           WORK_STATUS_BADGE[work.status] ?? WORK_STATUS_BADGE.pending
                         }`}
                       >
-                        {formatEnumLabel(work.status)}
+                        {work.status === 'pending' ? 'New' : formatEnumLabel(work.status)}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
@@ -445,16 +445,16 @@ export function CustomerProfilePage() {
                         {formatEnumLabel(work.paymentStatus)}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-navy-900">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-white">
                       {formatCurrency(work.totalAmount)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-emerald-700">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-emerald-400">
                       {formatCurrency(work.paidAmount)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-amber-700">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-amber-300">
                       {formatCurrency(work.balanceAmount)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-500">
+                    <td className="whitespace-nowrap px-5 py-3 text-xs text-zinc-400">
                       {formatDate(work.createdAt)}
                     </td>
                   </tr>
@@ -465,7 +465,7 @@ export function CustomerProfilePage() {
         )}
 
         {worksPagination && worksPagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">
+          <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950/60 px-5 py-3 text-xs text-zinc-400">
             <span>
               Page {worksPagination.page} of {worksPagination.totalPages}
             </span>
@@ -474,7 +474,7 @@ export function CustomerProfilePage() {
                 type="button"
                 disabled={!worksPagination.hasPrevPage}
                 onClick={() => setWorksPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
@@ -483,7 +483,7 @@ export function CustomerProfilePage() {
                 type="button"
                 disabled={!worksPagination.hasNextPage}
                 onClick={() => setWorksPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -494,13 +494,13 @@ export function CustomerProfilePage() {
       </section>
 
       {/* Payment History */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-card">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
           <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-emerald-700" />
-            <h3 className="text-base font-bold text-navy-900">Payment History</h3>
+            <CreditCard className="h-4 w-4 text-emerald-400" />
+            <h3 className="text-base font-bold text-white">Payment History</h3>
           </div>
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-zinc-400">
             {paymentsPagination?.totalItems ?? 0} payment(s)
           </span>
         </div>
@@ -508,18 +508,18 @@ export function CustomerProfilePage() {
         {isLoadingPayments ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-10 animate-pulse rounded bg-slate-100" />
+              <div key={n} className="h-10 animate-pulse rounded bg-zinc-800" />
             ))}
           </div>
         ) : payments.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-slate-500">
+          <div className="px-6 py-10 text-center text-sm text-zinc-400">
             No payments recorded for this customer yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-zinc-800 bg-zinc-950/70 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   <th className="px-5 py-3">Receipt #</th>
                   <th className="px-5 py-3">Work Ref</th>
                   <th className="px-5 py-3">Category</th>
@@ -529,34 +529,34 @@ export function CustomerProfilePage() {
                   <th className="px-5 py-3 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800">
                 {payments.map((payment) => (
-                  <tr key={payment._id} className="hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-5 py-3 font-mono text-xs font-semibold text-navy-800">
+                  <tr key={payment._id} className="hover:bg-zinc-800/40">
+                    <td className="whitespace-nowrap px-5 py-3 font-mono text-xs font-semibold text-yellow-400">
                       {payment.receiptNumber}
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-700">
+                    <td className="px-5 py-3 text-xs text-zinc-300">
                       {payment.workId ? (
-                        <span className="font-mono font-semibold text-navy-700">
+                        <span className="font-mono font-semibold text-yellow-400">
                           {payment.workId.workNumber}
                         </span>
                       ) : (
                         'General'
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-5 py-3 text-xs text-zinc-400">
                       {formatEnumLabel(payment.category)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-5 py-3 text-xs text-zinc-400">
                       {formatEnumLabel(payment.paymentMethod)}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                    <td className="px-5 py-3 font-mono text-xs text-zinc-400">
                       {payment.transactionReference || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-500">
+                    <td className="whitespace-nowrap px-5 py-3 text-xs text-zinc-400">
                       {formatDate(payment.paymentDate)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-bold text-emerald-700">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-bold text-emerald-400">
                       +{formatCurrency(payment.amount)}
                     </td>
                   </tr>
@@ -567,7 +567,7 @@ export function CustomerProfilePage() {
         )}
 
         {paymentsPagination && paymentsPagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-5 py-3 text-xs text-slate-600">
+          <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950/60 px-5 py-3 text-xs text-zinc-400">
             <span>
               Page {paymentsPagination.page} of {paymentsPagination.totalPages}
             </span>
@@ -576,7 +576,7 @@ export function CustomerProfilePage() {
                 type="button"
                 disabled={!paymentsPagination.hasPrevPage}
                 onClick={() => setPaymentsPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
@@ -585,7 +585,7 @@ export function CustomerProfilePage() {
                 type="button"
                 disabled={!paymentsPagination.hasNextPage}
                 onClick={() => setPaymentsPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-semibold text-zinc-200 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

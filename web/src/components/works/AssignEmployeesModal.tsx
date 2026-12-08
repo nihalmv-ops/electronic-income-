@@ -63,20 +63,20 @@ export function AssignEmployeesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="assign-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <Users className="h-5 w-5 text-navy-800" />
+            <Users className="h-5 w-5 text-yellow-400" />
             <div>
-              <h2 id="assign-modal-title" className="text-base font-bold text-navy-900">
+              <h2 id="assign-modal-title" className="text-base font-bold text-white">
                 Assign Employees
               </h2>
-              <p className="font-mono text-xs text-slate-500">
+              <p className="font-mono text-xs text-yellow-400">
                 {work.workNumber} &bull; {work.title}
               </p>
             </div>
@@ -84,7 +84,7 @@ export function AssignEmployeesModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-yellow-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -92,14 +92,14 @@ export function AssignEmployeesModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           {errorMessage && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-300">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {employees.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-zinc-400">
               No active employees available. Add technicians from the New/Edit Repair Work form.
             </p>
           ) : (
@@ -111,8 +111,8 @@ export function AssignEmployeesModal({
                     key={emp._id}
                     className={`flex cursor-pointer items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition ${
                       checked
-                        ? 'border-navy-700 bg-navy-50 text-navy-900'
-                        : 'border-slate-200 hover:bg-slate-50'
+                        ? 'border-yellow-400 bg-yellow-400/10 text-yellow-200'
+                        : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-zinc-600'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -120,11 +120,11 @@ export function AssignEmployeesModal({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleEmployee(emp._id)}
-                        className="h-4 w-4 rounded border-slate-300 text-navy-800"
+                        className="h-4 w-4 rounded border-zinc-600 accent-yellow-400"
                       />
                       <div>
-                        <p className="font-semibold">{emp.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-semibold text-white">{emp.name}</p>
+                        <p className="text-xs text-zinc-400">
                           {emp.employeeCode} &bull; {formatEnumLabel(emp.role)}
                         </p>
                       </div>
@@ -136,7 +136,7 @@ export function AssignEmployeesModal({
           )}
 
           <div>
-            <label htmlFor="assign-notes" className="mb-1 block text-xs font-medium text-slate-600">
+            <label htmlFor="assign-notes" className="mb-1 block text-xs font-medium text-zinc-400">
               Assignment Note (Optional)
             </label>
             <input
@@ -145,22 +145,22 @@ export function AssignEmployeesModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Lead technician for main panel inspection"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-yellow-400 focus:outline-none"
             />
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-3 border-t border-zinc-800 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-semibold text-zinc-300 hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900 disabled:opacity-60"
+              className="rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60"
             >
               {isSubmitting ? 'Saving...' : 'Update Assignments'}
             </button>

@@ -29,31 +29,28 @@ export function DashboardPage() {
 
   const yearOptions = Array.from({ length: 5 }, (_, idx) => currentYear - idx);
 
-  const loadSummary = useCallback(
-    async (year: number, background = false) => {
-      if (background) {
-        setIsRefreshing(true);
-      } else {
-        setIsLoading(true);
-      }
-      setErrorMessage(null);
+  const loadSummary = useCallback(async (year: number, background = false) => {
+    if (background) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setErrorMessage(null);
 
-      try {
-        const data = await dashboardService.getSummary(year);
-        setSummary(data);
-      } catch (error) {
-        if (error instanceof ApiClientError) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage('Failed to load dashboard data from the backend API.');
-        }
-      } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
+    try {
+      const data = await dashboardService.getSummary(year);
+      setSummary(data);
+    } catch (error) {
+      if (error instanceof ApiClientError) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage('Failed to load dashboard data from the backend API.');
       }
-    },
-    []
-  );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     void loadSummary(selectedYear);
@@ -64,10 +61,10 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4 shadow-card">
         <div>
-          <h2 className="text-base font-bold text-navy-900">Business Financial Summary</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-bold text-white">Business Financial Summary</h2>
+          <p className="text-xs text-zinc-400">
             Live metrics aggregated directly from MongoDB collections
             {summary?.currentMonth ? ` • Payroll Month: ${summary.currentMonth}` : ''}
           </p>
@@ -75,14 +72,14 @@ export function DashboardPage() {
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <label htmlFor="dashboard-year" className="text-xs font-semibold text-slate-600">
+            <label htmlFor="dashboard-year" className="text-xs font-semibold text-zinc-400">
               Year:
             </label>
             <select
               id="dashboard-year"
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-yellow-400 focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
             >
               {yearOptions.map((yr) => (
                 <option key={yr} value={yr}>
@@ -96,7 +93,7 @@ export function DashboardPage() {
             type="button"
             onClick={() => void loadSummary(selectedYear, true)}
             disabled={isLoading || isRefreshing}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-navy-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-navy-900 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-yellow-300 disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -108,16 +105,16 @@ export function DashboardPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-4 text-sm text-rose-300"
         >
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-red-600" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-400" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => void loadSummary(selectedYear)}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
           >
             Retry
           </button>
@@ -148,7 +145,7 @@ export function DashboardPage() {
             value={formatCurrency(stats?.monthlyIncome ?? 0)}
             subtitle="Current month revenue"
             icon={DollarSign}
-            tone="navy"
+            tone="yellow"
             loading={isLoading}
           />
           <StatCard
@@ -168,7 +165,7 @@ export function DashboardPage() {
             value={formatCurrency(stats?.yearlyIncome ?? 0)}
             subtitle={`Total revenue in ${selectedYear}`}
             icon={CalendarDays}
-            tone="navy"
+            tone="yellow"
             loading={isLoading}
           />
           <StatCard
@@ -206,7 +203,7 @@ export function DashboardPage() {
             value={String(stats?.totalCompletedWorks ?? 0)}
             subtitle={`Out of ${stats?.totalWorks ?? 0} total repair job(s)`}
             icon={CheckCircle2}
-            tone="navy"
+            tone="yellow"
             loading={isLoading}
           />
           <StatCard
@@ -231,8 +228,8 @@ export function DashboardPage() {
       {/* Recent Activity */}
       <section aria-label="Recent Business Activity" className="space-y-3">
         <div>
-          <h2 className="text-base font-bold text-navy-900">Recent Activity</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-bold text-white">Recent Activity</h2>
+          <p className="text-xs text-zinc-400">
             Latest customers, repair jobs, incoming payments, and expenses
           </p>
         </div>

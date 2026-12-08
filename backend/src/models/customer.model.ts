@@ -31,7 +31,6 @@ const customerSchema = new Schema<ICustomer, CustomerModel>(
   {
     customerId: {
       type: String,
-      required: [true, 'Customer ID is required'],
       unique: true,
       uppercase: true,
       trim: true,
@@ -125,12 +124,7 @@ const customerSchema = new Schema<ICustomer, CustomerModel>(
 
 customerSchema.index({ name: 'text', address: 'text', location: 'text' });
 
-customerSchema.pre('validate', async function prepareCustomerFields(next) {
-  if (!this.customerId) {
-    const seq = await getNextSequence('customer');
-    this.customerId = `CUST-${String(seq).padStart(4, '0')}`;
-  }
-
+customerSchema.pre('validate', function prepareCustomerFields(next) {
   if (typeof this.phone === 'string') {
     const digits = normalizePhoneDigits(this.phone);
     if (digits.length < 7 || digits.length > 15) {
@@ -160,6 +154,14 @@ customerSchema.pre('validate', async function prepareCustomerFields(next) {
     this.archivedAt = undefined;
   }
 
+  return next();
+});
+
+customerSchema.pre('save', async function assignCustomerIdIfMissing(next) {
+  if (!this.customerId) {
+    const seq = await getNextSequence('customer');
+    this.customerId = `CUST-${String(seq).padStart(4, '0')}`;
+  }
   return next();
 });
 

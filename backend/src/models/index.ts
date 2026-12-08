@@ -10,6 +10,8 @@ export {
 export {
   Work,
   type IWork,
+  type IWorkEmployeeAssignment,
+  type IWorkMaterial,
   type WorkDocument,
   type WorkModel,
   type WorkPriority,

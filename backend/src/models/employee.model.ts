@@ -1,5 +1,6 @@
 import mongoose, { HydratedDocument, Model, Schema, Types } from 'mongoose';
 import { isNonNegativeFinite, roundCurrency } from '../utils/money';
+import { getNextSequence } from './counter.model';
 
 export type EmployeeRole = 'electrician' | 'senior_electrician' | 'helper' | 'technician';
 export type SalaryType = 'monthly' | 'daily';
@@ -28,7 +29,6 @@ const employeeSchema = new Schema<IEmployee, EmployeeModel>(
   {
     employeeCode: {
       type: String,
-      required: [true, 'Employee code is required'],
       unique: true,
       uppercase: true,
       trim: true,
@@ -110,9 +110,17 @@ const employeeSchema = new Schema<IEmployee, EmployeeModel>(
   }
 );
 
-employeeSchema.pre('validate', function normalizeBaseSalary(next) {
+employeeSchema.pre('validate', function prepareEmployeeFields(next) {
   if (typeof this.baseSalary === 'number' && Number.isFinite(this.baseSalary)) {
     this.baseSalary = roundCurrency(this.baseSalary);
+  }
+  return next();
+});
+
+employeeSchema.pre('save', async function assignEmployeeCodeIfMissing(next) {
+  if (!this.employeeCode) {
+    const seq = await getNextSequence('employee');
+    this.employeeCode = `EMP-${String(seq).padStart(4, '0')}`;
   }
   return next();
 });

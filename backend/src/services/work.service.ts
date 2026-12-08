@@ -1,0 +1,432 @@
+import mongoose, { Types } from 'mongoose';
+import { Customer, Employee, Income, Work, type IWorkEmployeeAssignment } from '../models';
+import { AppError } from '../utils/AppError';
+import { roundCurrency } from '../utils/money';
+import type {
+  AssignWorkEmployeesInput,
+  CreateWorkInput,
+  ListWorksQuery,
+  UpdateWorkInput,
+  UpdateWorkStatusInput,
+} from '../validations/work.validation';
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parseDateBoundary(value: string, endOfDay = false): Date {
+  const isoDateOnly = /^\d{4}-\d{2}-\d{2}$/.exec(value);
+  if (isoDateOnly) {
+    const [year, month, day] = value.split('-').map(Number);
+    return endOfDay
+      ? new Date(year, month - 1, day + 1, 0, 0, 0, 0)
+      : new Date(year, month - 1, day, 0, 0, 0, 0);
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new AppError(`Invalid date filter value: ${value}`, 400);
+  }
+  return parsed;
+}
+
+async function validateCustomerReference(customerId: string) {
+  const customer = await Customer.findById(customerId).lean();
+  if (!customer) {
+    throw new AppError('Selected customer was not found', 404);
+  }
+  if (customer.isArchived) {
+    throw new AppError('Cannot assign a repair work to an archived customer', 400);
+  }
+  return customer;
+}
+
+async function validateEmployeeReferences(employeeIds: string[]): Promise<Types.ObjectId[]> {
+  const uniqueIds = Array.from(new Set(employeeIds));
+  if (uniqueIds.length === 0) {
+    return [];
+  }
+
+  const found = await Employee.find({
+    _id: { $in: uniqueIds },
+    isActive: true,
+  })
+    .select('_id')
+    .lean();
+
+  if (found.length !== uniqueIds.length) {
+    throw new AppError('One or more selected employees do not exist or are inactive', 400);
+  }
+
+  return uniqueIds.map((id) => new Types.ObjectId(id));
+}
+
+function syncAssignmentHistory(
+  existingHistory: IWorkEmployeeAssignment[],
+  nextEmployeeIds: Types.ObjectId[],
+  notes?: string
+): IWorkEmployeeAssignment[] {
+  const now = new Date();
+  const nextIdSet = new Set(nextEmployeeIds.map((id) => id.toString()));
+  const updatedHistory: IWorkEmployeeAssignment[] = [];
+  const currentlyActiveSet = new Set<string>();
+
+  for (const entry of existingHistory) {
+    const empIdStr = entry.employeeId.toString();
+    if (entry.isActive && !nextIdSet.has(empIdStr)) {
+      updatedHistory.push({
+        ...entry,
+        isActive: false,
+        unassignedAt: now,
+      });
+    } else {
+      if (entry.isActive) {
+        currentlyActiveSet.add(empIdStr);
+      }
+      updatedHistory.push(entry);
+    }
+  }
+
+  for (const empObjectId of nextEmployeeIds) {
+    const empIdStr = empObjectId.toString();
+    if (!currentlyActiveSet.has(empIdStr)) {
+      updatedHistory.push({
+        employeeId: empObjectId,
+        assignedAt: now,
+        isActive: true,
+        ...(notes ? { notes } : {}),
+      });
+    }
+  }
+
+  return updatedHistory;
+}
+
+function serializeWorkFinancials<
+  T extends { totalAmount: number; paidAmount: number; _id: Types.ObjectId | string }
+>(work: T) {
+  return {
+    ...work,
+    _id: work._id.toString(),
+    balanceAmount: roundCurrency(Math.max(0, work.totalAmount - work.paidAmount)),
+  };
+}
+
+export async function createWork(input: CreateWorkInput, adminId: string) {
+  await validateCustomerReference(input.customerId);
+  const employeeObjectIds = await validateEmployeeReferences(input.assignedEmployeeIds);
+
+  const initialStatus =
+    input.status ?? (employeeObjectIds.length > 0 ? 'assigned' : 'new');
+
+  const now = new Date();
+  const assignmentHistory: IWorkEmployeeAssignment[] = employeeObjectIds.map((empId) => ({
+    employeeId: empId,
+    assignedAt: now,
+    isActive: true,
+  }));
+
+  const work = await Work.create({
+    customerId: new Types.ObjectId(input.customerId),
+    assignedEmployeeIds: employeeObjectIds,
+    assignmentHistory,
+    title: input.title,
+    description: input.description,
+    serviceType: input.serviceType,
+    locationAddress: input.locationAddress,
+    priority: input.priority,
+    status: initialStatus,
+    registrationDate: now,
+    scheduledDate: input.scheduledDate,
+    actualStartDate: input.actualStartDate,
+    completedDate: input.completedDate,
+    workingDays: input.workingDays ?? 0,
+    materials: input.materials.map((m) => ({
+      name: m.name,
+      quantity: m.quantity,
+      unitCost: roundCurrency(m.unitCost),
+      totalCost: roundCurrency(m.quantity * m.unitCost),
+      customerCharge: roundCurrency(m.customerCharge),
+    })),
+    materialCost: input.materialCost,
+    materialCustomerCharge: input.materialCustomerCharge,
+    laborCharge: input.laborCharge,
+    otherCharges: input.otherCharges,
+    discount: input.discount,
+    // Always start with zero paidAmount; actual customer payments are recorded separately
+    paidAmount: 0,
+    notes: input.notes,
+    createdBy: new Types.ObjectId(adminId),
+  });
+
+  return getWorkById(work._id.toString());
+}
+
+export async function listWorks(query: ListWorksQuery) {
+  const filter: Record<string, unknown> = {};
+
+  if (query.completedOnly) {
+    filter.status = 'completed';
+  } else if (query.status !== 'all') {
+    if (query.status === 'new') {
+      filter.status = { $in: ['new', 'pending'] };
+    } else {
+      filter.status = query.status;
+    }
+  }
+
+  if (query.customerId) {
+    filter.customerId = new mongoose.Types.ObjectId(query.customerId);
+  }
+
+  if (query.employeeId) {
+    filter.assignedEmployeeIds = new mongoose.Types.ObjectId(query.employeeId);
+  }
+
+  if (query.pendingPaymentsOnly) {
+    filter.status = { $ne: 'cancelled' };
+    filter.$expr = { $gt: ['$totalAmount', '$paidAmount'] };
+  }
+
+  const dateColumnMap: Record<ListWorksQuery['dateField'], string> = {
+    scheduled: 'scheduledDate',
+    registration: 'registrationDate',
+    completed: 'completedDate',
+  };
+  const dateColumn = dateColumnMap[query.dateField];
+
+  if (query.date) {
+    const start = parseDateBoundary(query.date, false);
+    const end = parseDateBoundary(query.date, true);
+    filter[dateColumn] = { $gte: start, $lt: end };
+  } else if (query.dateFrom || query.dateTo) {
+    const range: Record<string, Date> = {};
+    if (query.dateFrom) {
+      range.$gte = parseDateBoundary(query.dateFrom, false);
+    }
+    if (query.dateTo) {
+      const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(query.dateTo);
+      range[isDateOnly ? '$lt' : '$lte'] = parseDateBoundary(query.dateTo, isDateOnly);
+    }
+    filter[dateColumn] = range;
+  }
+
+  if (query.search) {
+    const escaped = escapeRegex(query.search);
+    const matchingCustomers = await Customer.find({
+      $or: [
+        { name: { $regex: escaped, $options: 'i' } },
+        { customerId: { $regex: escaped, $options: 'i' } },
+        { phone: { $regex: escaped, $options: 'i' } },
+      ],
+    })
+      .select('_id')
+      .lean();
+
+    const searchOr: Record<string, unknown>[] = [
+      { workNumber: { $regex: escaped, $options: 'i' } },
+      { title: { $regex: escaped, $options: 'i' } },
+      { description: { $regex: escaped, $options: 'i' } },
+      { locationAddress: { $regex: escaped, $options: 'i' } },
+    ];
+
+    if (matchingCustomers.length > 0) {
+      searchOr.push({
+        customerId: { $in: matchingCustomers.map((c) => c._id) },
+      });
+    }
+
+    filter.$or = searchOr;
+  }
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [items, totalItems, statusCountsAgg, pendingPaymentsCount] = await Promise.all([
+    Work.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(query.limit)
+      .populate('customerId', 'customerId name phone location')
+      .populate('assignedEmployeeIds', 'employeeCode name role phone')
+      .lean(),
+    Work.countDocuments(filter),
+    Work.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+    Work.countDocuments({
+      status: { $ne: 'cancelled' },
+      $expr: { $gt: ['$totalAmount', '$paidAmount'] },
+    }),
+  ]);
+
+  const statusMap = new Map(statusCountsAgg.map((s) => [s._id, s.count]));
+  const totalPages = Math.max(1, Math.ceil(totalItems / query.limit));
+
+  return {
+    items: items.map((item) => serializeWorkFinancials(item)),
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      totalItems,
+      totalPages,
+      hasNextPage: query.page < totalPages,
+      hasPrevPage: query.page > 1,
+    },
+    summary: {
+      all: Array.from(statusMap.values()).reduce((sum, n) => sum + n, 0),
+      new: (statusMap.get('new') ?? 0) + (statusMap.get('pending') ?? 0),
+      assigned: statusMap.get('assigned') ?? 0,
+      in_progress: statusMap.get('in_progress') ?? 0,
+      completed: statusMap.get('completed') ?? 0,
+      cancelled: statusMap.get('cancelled') ?? 0,
+      pendingPaymentsCount,
+    },
+  };
+}
+
+export async function getWorkById(id: string) {
+  const work = await Work.findById(id)
+    .populate('customerId', 'customerId name phone alternatePhone email address location')
+    .populate('assignedEmployeeIds', 'employeeCode name phone role salaryType')
+    .populate('assignmentHistory.employeeId', 'employeeCode name phone role')
+    .populate('createdBy', 'name email')
+    .lean();
+
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  const payments = await Income.find({ workId: work._id })
+    .sort({ paymentDate: -1, createdAt: -1 })
+    .select('receiptNumber amount paymentDate paymentMethod category transactionReference notes createdAt')
+    .lean();
+
+  return {
+    work: serializeWorkFinancials(work),
+    payments: payments.map((p) => ({
+      ...p,
+      _id: p._id.toString(),
+    })),
+  };
+}
+
+export async function updateWork(id: string, input: UpdateWorkInput) {
+  const work = await Work.findById(id);
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  if (input.customerId && input.customerId !== work.customerId.toString()) {
+    await validateCustomerReference(input.customerId);
+    work.customerId = new Types.ObjectId(input.customerId);
+  }
+
+  if (input.assignedEmployeeIds !== undefined) {
+    const nextIds = await validateEmployeeReferences(input.assignedEmployeeIds);
+    work.assignedEmployeeIds = nextIds;
+    work.assignmentHistory = syncAssignmentHistory(work.assignmentHistory ?? [], nextIds);
+  }
+
+  if (input.title !== undefined) work.title = input.title;
+  if ('description' in input) work.description = input.description;
+  if (input.serviceType !== undefined) work.serviceType = input.serviceType;
+  if (input.locationAddress !== undefined) work.locationAddress = input.locationAddress;
+  if (input.priority !== undefined) work.priority = input.priority;
+  if (input.status !== undefined) work.status = input.status;
+  if ('scheduledDate' in input) work.scheduledDate = input.scheduledDate;
+  if ('actualStartDate' in input) work.actualStartDate = input.actualStartDate;
+  if ('completedDate' in input) work.completedDate = input.completedDate;
+  if (input.workingDays !== undefined) work.workingDays = input.workingDays;
+
+  if (input.materials !== undefined) {
+    work.materials = input.materials.map((m) => ({
+      name: m.name,
+      quantity: m.quantity,
+      unitCost: roundCurrency(m.unitCost),
+      totalCost: roundCurrency(m.quantity * m.unitCost),
+      customerCharge: roundCurrency(m.customerCharge),
+    }));
+  }
+
+  if (input.materialCost !== undefined) work.materialCost = input.materialCost;
+  if (input.materialCustomerCharge !== undefined) {
+    work.materialCustomerCharge = input.materialCustomerCharge;
+  }
+  if (input.laborCharge !== undefined) work.laborCharge = input.laborCharge;
+  if (input.otherCharges !== undefined) work.otherCharges = input.otherCharges;
+  if (input.discount !== undefined) work.discount = input.discount;
+  if ('notes' in input) work.notes = input.notes;
+
+  await work.save();
+  return getWorkById(work._id.toString());
+}
+
+export async function updateWorkStatus(id: string, input: UpdateWorkStatusInput) {
+  const work = await Work.findById(id);
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  work.status = input.status;
+  if (input.actualStartDate !== undefined) {
+    work.actualStartDate = input.actualStartDate;
+  } else if (input.status === 'in_progress' && !work.actualStartDate) {
+    work.actualStartDate = new Date();
+  }
+
+  if (input.completedDate !== undefined) {
+    work.completedDate = input.completedDate;
+  } else if (input.status === 'completed' && !work.completedDate) {
+    work.completedDate = new Date();
+  }
+
+  if (input.workingDays !== undefined) {
+    work.workingDays = input.workingDays;
+  }
+
+  if (input.notes !== undefined) {
+    work.notes = input.notes;
+  }
+
+  await work.save();
+  return getWorkById(work._id.toString());
+}
+
+export async function assignWorkEmployees(id: string, input: AssignWorkEmployeesInput) {
+  const work = await Work.findById(id);
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  const nextIds = await validateEmployeeReferences(input.employeeIds);
+  work.assignedEmployeeIds = nextIds;
+  work.assignmentHistory = syncAssignmentHistory(
+    work.assignmentHistory ?? [],
+    nextIds,
+    input.notes
+  );
+
+  if ((work.status === 'new' || work.status === 'pending') && nextIds.length > 0) {
+    work.status = 'assigned';
+  }
+
+  await work.save();
+  return getWorkById(work._id.toString());
+}
+
+export async function deleteWork(id: string) {
+  const work = await Work.findById(id);
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  const hasLinkedPayments = await Income.exists({ workId: work._id });
+  if (work.paidAmount > 0 || hasLinkedPayments) {
+    throw new AppError(
+      'Cannot delete a repair work with recorded customer payments. Cancel the work instead to protect financial records.',
+      409
+    );
+  }
+
+  await Work.deleteOne({ _id: work._id });
+  return { id: work._id.toString(), workNumber: work.workNumber };
+}

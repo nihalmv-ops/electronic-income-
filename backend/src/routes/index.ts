@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { authRouter } from './auth.routes';
 import { customerRouter } from './customer.routes';
 import { dashboardRouter } from './dashboard.routes';
+import { employeeRouter } from './employee.routes';
 import { healthRouter } from './health.routes';
+import { workRouter } from './work.routes';
 
 export const apiRouter = Router();
 
@@ -17,6 +19,8 @@ apiRouter.get('/', (_req, res) => {
         auth: '/api/v1/auth',
         dashboard: '/api/v1/dashboard',
         customers: '/api/customers',
+        works: '/api/works',
+        employees: '/api/employees',
       },
     },
   });
@@ -26,3 +30,5 @@ apiRouter.use('/health', healthRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/dashboard', dashboardRouter);
 apiRouter.use('/customers', customerRouter);
+apiRouter.use('/works', workRouter);
+apiRouter.use('/employees', employeeRouter);

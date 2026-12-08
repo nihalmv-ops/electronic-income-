@@ -255,7 +255,7 @@ export async function getCustomerProfile(id: string) {
           },
           pendingWorks: {
             $sum: {
-              $cond: [{ $in: ['$status', ['pending', 'in_progress']] }, 1, 0],
+              $cond: [{ $in: ['$status', ['new', 'assigned', 'in_progress', 'pending']] }, 1, 0],
             },
           },
           cancelledWorks: {

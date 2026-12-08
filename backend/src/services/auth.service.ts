@@ -9,6 +9,7 @@ import type {
   ForgotPasswordInput,
   LoginInput,
   ResetPasswordInput,
+  SignupInput,
 } from '../validations/auth.validation';
 
 export interface PublicAdminProfile {
@@ -72,6 +73,54 @@ export function signAdminToken(user: UserDocument): string {
 
 function hashResetToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+export async function getSignupStatus(): Promise<{ adminExists: boolean }> {
+  const existing = await User.exists({});
+  return { adminExists: Boolean(existing) };
+}
+
+export async function signupAdmin(input: SignupInput): Promise<{
+  token: string;
+  admin: PublicAdminProfile;
+}> {
+  const existing = await User.exists({});
+  if (existing) {
+    throw new AppError(
+      'An administrator account is already registered. Only one admin account is allowed.',
+      409
+    );
+  }
+
+  try {
+    const adminUser = await User.create({
+      name: input.name.trim(),
+      email: input.email.toLowerCase().trim(),
+      passwordHash: input.password,
+      role: 'admin',
+      isActive: true,
+      lastLoginAt: new Date(),
+    });
+
+    const token = signAdminToken(adminUser);
+    return {
+      token,
+      admin: toPublicAdmin(adminUser),
+    };
+  } catch (error: unknown) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: number }).code === 11000
+    ) {
+      throw new AppError(
+        'An administrator account is already registered. Only one admin account is allowed.',
+        409
+      );
+    }
+    throw error;
+  }
 }
 
 export async function loginAdmin(input: LoginInput): Promise<{

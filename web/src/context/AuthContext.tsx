@@ -9,12 +9,13 @@ import {
 } from 'react';
 import { registerUnauthorizedHandler } from '../services/apiClient';
 import { authService } from '../services/authService';
-import type { AdminUser, LoginRequest } from '../types/auth.types';
+import type { AdminUser, LoginRequest, SignupRequest } from '../types/auth.types';
 
 interface AuthContextValue {
   admin: AdminUser | null;
   isAuthenticated: boolean;
   isInitializing: boolean;
+  signup: (payload: SignupRequest) => Promise<AdminUser>;
   login: (credentials: LoginRequest) => Promise<AdminUser>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -47,6 +48,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const signup = useCallback(async (payload: SignupRequest) => {
+    const createdAdmin = await authService.signup(payload);
+    setAdmin(createdAdmin);
+    return createdAdmin;
+  }, []);
+
   const login = useCallback(async (credentials: LoginRequest) => {
     const loggedInAdmin = await authService.login(credentials);
     setAdmin(loggedInAdmin);
@@ -66,11 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       admin,
       isAuthenticated: Boolean(admin),
       isInitializing,
+      signup,
       login,
       logout,
       refreshSession,
     }),
-    [admin, isInitializing, login, logout, refreshSession]
+    [admin, isInitializing, signup, login, logout, refreshSession]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -6,6 +6,8 @@ import {
   logoutController,
   meController,
   resetPasswordController,
+  signupController,
+  signupStatusController,
 } from '../controllers/auth.controller';
 import { requireAdminAuth } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
@@ -13,6 +15,7 @@ import {
   forgotPasswordSchema,
   loginSchema,
   resetPasswordSchema,
+  signupSchema,
 } from '../validations/auth.validation';
 
 export const authRouter = Router();
@@ -28,6 +31,8 @@ const authAttemptLimiter = rateLimit({
   },
 });
 
+authRouter.get('/signup-status', signupStatusController);
+authRouter.post('/signup', authAttemptLimiter, validateRequest({ body: signupSchema }), signupController);
 authRouter.post('/login', authAttemptLimiter, validateRequest({ body: loginSchema }), loginController);
 authRouter.post('/logout', logoutController);
 authRouter.get('/me', requireAdminAuth, meController);

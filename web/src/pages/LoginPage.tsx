@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../services/apiClient';
+import { authService } from '../services/authService';
 
 interface LoginLocationState {
   from?: { pathname?: string };
@@ -20,6 +21,22 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [adminExists, setAdminExists] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    authService
+      .getSignupStatus()
+      .then((res) => {
+        if (active) setAdminExists(res.adminExists);
+      })
+      .catch(() => {
+        if (active) setAdminExists(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const redirectTo = state?.from?.pathname || '/dashboard';
 
@@ -196,6 +213,30 @@ export function LoginPage() {
                 )}
               </button>
             </form>
+
+            <div className="mt-5 border-t border-zinc-800 pt-4 text-center text-xs text-zinc-400">
+              {adminExists === false ? (
+                <span>
+                  No admin account registered yet.{' '}
+                  <Link
+                    to="/signup"
+                    className="font-bold text-yellow-400 hover:text-yellow-300 hover:underline"
+                  >
+                    Create Admin Account (Sign Up)
+                  </Link>
+                </span>
+              ) : (
+                <span>
+                  First-time setup?{' '}
+                  <Link
+                    to="/signup"
+                    className="font-semibold text-yellow-400 hover:text-yellow-300 hover:underline"
+                  >
+                    Admin Sign Up
+                  </Link>
+                </span>
+              )}
+            </div>
           </div>
 
           <p className="mt-6 text-center text-xs text-zinc-500">

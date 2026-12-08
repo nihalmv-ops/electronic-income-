@@ -4,10 +4,29 @@ import type {
   LoginRequest,
   LoginResponseData,
   ResetPasswordRequest,
+  SignupRequest,
+  SignupStatusData,
 } from '../types/auth.types';
 import { apiRequest } from './apiClient';
 
 export const authService = {
+  async getSignupStatus(): Promise<SignupStatusData> {
+    const response = await apiRequest<SignupStatusData>('/api/v1/auth/signup-status', {
+      method: 'GET',
+      skipAuthRedirect: true,
+    });
+    return response.data;
+  },
+
+  async signup(payload: SignupRequest): Promise<AdminUser> {
+    const response = await apiRequest<LoginResponseData>('/api/v1/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      skipAuthRedirect: true,
+    });
+    return response.data.admin;
+  },
+
   async login(credentials: LoginRequest): Promise<AdminUser> {
     const response = await apiRequest<LoginResponseData>('/api/v1/auth/login', {
       method: 'POST',

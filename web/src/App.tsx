@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SalaryPaymentsPage } from './pages/SalaryPaymentsPage';
+import { SignupPage } from './pages/SignupPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 import { WorksPage } from './pages/WorksPage';
 
@@ -39,6 +40,7 @@ export function App() {
         <Routes>
           <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
 

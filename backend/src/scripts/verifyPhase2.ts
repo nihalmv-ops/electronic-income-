@@ -32,12 +32,41 @@ async function runPhase2Verification(): Promise<void> {
   const baseUrl = `http://127.0.0.1:${address.port}/api/v1`;
 
   try {
-    // Seed admin into isolated verification DB
-    const admin = await User.create({
-      name: 'Verify Admin',
-      email: 'verify-admin@electricalservice.local',
-      passwordHash: 'VerifyPass#2026',
+    // 0. Admin Signup flow (first signup allowed, subsequent blocked for single-admin policy)
+    const preStatusRes = await fetch(`${baseUrl}/auth/signup-status`);
+    assert.equal(preStatusRes.status, 200);
+    const preStatus = (await preStatusRes.json()) as { data: { adminExists: boolean } };
+    assert.equal(preStatus.data.adminExists, false);
+
+    const signupRes = await fetch(`${baseUrl}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Verify Admin',
+        email: 'verify-admin@electricalservice.local',
+        password: 'VerifyPass#2026',
+      }),
     });
+    assert.equal(signupRes.status, 201);
+    const signupBody = (await signupRes.json()) as { data: { admin: { id: string } } };
+
+    const postStatusRes = await fetch(`${baseUrl}/auth/signup-status`);
+    assert.equal(postStatusRes.status, 200);
+    const postStatus = (await postStatusRes.json()) as { data: { adminExists: boolean } };
+    assert.equal(postStatus.data.adminExists, true);
+
+    const dupSignupRes = await fetch(`${baseUrl}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Rogue Second Admin',
+        email: 'second@electricalservice.local',
+        password: 'AnotherPass#2026',
+      }),
+    });
+    assert.equal(dupSignupRes.status, 409);
+
+    const admin = await User.findById(signupBody.data.admin.id).orFail();
 
     // 1. Protected endpoints reject unauthenticated requests
     const unauthDash = await fetch(`${baseUrl}/dashboard/summary`);

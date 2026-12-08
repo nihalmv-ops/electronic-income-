@@ -3,9 +3,11 @@ import { env } from '../config/env';
 import {
   getAdminProfileById,
   getAuthCookieOptions,
+  getSignupStatus,
   loginAdmin,
   requestPasswordReset,
   resetAdminPassword,
+  signupAdmin,
 } from '../services/auth.service';
 import type { AuthenticatedRequest } from '../types/api.types';
 import { AppError } from '../utils/AppError';
@@ -14,7 +16,33 @@ import type {
   ForgotPasswordInput,
   LoginInput,
   ResetPasswordInput,
+  SignupInput,
 } from '../validations/auth.validation';
+
+export const signupStatusController = asyncHandler(async (_req: Request, res: Response) => {
+  const status = await getSignupStatus();
+
+  res.status(200).json({
+    success: true,
+    data: status,
+  });
+});
+
+export const signupController = asyncHandler(async (req: Request, res: Response) => {
+  const payload = req.body as SignupInput;
+  const { token, admin } = await signupAdmin(payload);
+
+  res.cookie(env.COOKIE_NAME, token, getAuthCookieOptions());
+
+  res.status(201).json({
+    success: true,
+    message: 'Admin account created successfully',
+    data: {
+      admin,
+      token,
+    },
+  });
+});
 
 export const loginController = asyncHandler(async (req: Request, res: Response) => {
   const payload = req.body as LoginInput;

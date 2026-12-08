@@ -7,6 +7,7 @@ import { CustomerProfilePage } from './pages/CustomerProfilePage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { IncomePage } from './pages/IncomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
@@ -15,7 +16,10 @@ import { WorksPage } from './pages/WorksPage';
 export function App() {
   const secondaryNavItems = SIDEBAR_NAV_ITEMS.filter(
     (item) =>
-      item.path !== '/dashboard' && item.path !== '/customers' && item.path !== '/works'
+      item.path !== '/dashboard' &&
+      item.path !== '/customers' &&
+      item.path !== '/works' &&
+      item.path !== '/income'
   );
 
   return (
@@ -34,6 +38,7 @@ export function App() {
               <Route path="/customers/:id" element={<CustomerProfilePage />} />
               <Route path="/works" element={<WorksPage />} />
               <Route path="/works/:id" element={<WorkDetailPage />} />
+              <Route path="/income" element={<IncomePage />} />
               {secondaryNavItems.map((item) => (
                 <Route
                   key={item.path}

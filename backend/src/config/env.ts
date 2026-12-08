@@ -25,6 +25,9 @@ const envSchema = z.object({
   ADMIN_DEFAULT_NAME: z.string().trim().min(2).default('Business Admin'),
   ADMIN_DEFAULT_EMAIL: z.string().trim().email().default('admin@electricalservice.local'),
   ADMIN_DEFAULT_PASSWORD: z.string().min(8).default('Admin@123456'),
+  BUSINESS_NAME: z.string().trim().min(2).default('VoltCare Electrical Services'),
+  BUSINESS_PHONE: z.string().trim().default('+91 98765 43210'),
+  BUSINESS_ADDRESS: z.string().trim().default('Electrical Repair & Maintenance Center'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

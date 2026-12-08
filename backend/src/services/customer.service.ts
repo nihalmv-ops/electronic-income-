@@ -278,7 +278,7 @@ export async function getCustomerProfile(id: string) {
       {
         $group: {
           _id: null,
-          totalReceived: { $sum: '$amount' },
+          totalReceived: { $sum: { $ifNull: ['$signedAmount', '$amount'] } },
           paymentCount: { $sum: 1 },
         },
       },

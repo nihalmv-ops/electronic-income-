@@ -22,9 +22,12 @@ export {
 export {
   Income,
   type IIncome,
+  type IIncomeAuditEntry,
   type IncomeCategory,
   type IncomeDocument,
+  type IncomeEntryType,
   type IncomeModel,
+  type IncomeStatus,
   type PaymentMethod,
 } from './income.model';
 export {

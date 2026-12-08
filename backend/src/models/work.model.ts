@@ -65,6 +65,7 @@ export interface IWork {
   discount: number;
   totalAmount: number;
   paidAmount: number;
+  allowOverpayment?: boolean;
   paymentStatus: WorkPaymentStatus;
   notes?: string;
   createdBy?: Types.ObjectId;
@@ -308,6 +309,10 @@ const workSchema = new Schema<IWork, WorkModel>(
         message: 'Paid amount must be a non-negative finite number',
       },
     },
+    allowOverpayment: {
+      type: Boolean,
+      default: false,
+    },
     paymentStatus: {
       type: String,
       enum: ['unpaid', 'partial', 'paid'],
@@ -394,7 +399,7 @@ workSchema.pre('validate', function calculateAndValidateWork(next) {
   const totalAmount = roundCurrency(grossAmount - discount);
   this.totalAmount = totalAmount;
 
-  if (paid > totalAmount) {
+  if (paid > totalAmount && !this.allowOverpayment) {
     this.invalidate('paidAmount', 'Paid amount cannot exceed total customer bill');
     return next();
   }

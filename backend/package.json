@@ -13,6 +13,7 @@
     "verify:phase2": "tsx src/scripts/verifyPhase2.ts",
     "verify:phase3": "tsx src/scripts/verifyPhase3.ts",
     "verify:phase4": "tsx src/scripts/verifyPhase4.ts",
+    "verify:phase5": "tsx src/scripts/verifyPhase5.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.12.1",
     "morgan": "^1.10.0",
+    "pdfkit": "^0.21.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -36,6 +38,7 @@
     "@types/jsonwebtoken": "^9.0.9",
     "@types/morgan": "^1.9.9",
     "@types/node": "^22.13.10",
+    "@types/pdfkit": "^0.17.7",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
   }

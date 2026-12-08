@@ -521,7 +521,17 @@ export function WorkDetailPage() {
                 <CreditCard className="h-4 w-4 text-emerald-400" />
                 <h3 className="text-base font-bold text-white">Payments Received</h3>
               </div>
-              <span className="text-xs text-zinc-400">{payments.length} receipt(s)</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-zinc-400">{payments.length} receipt(s)</span>
+                {work.status !== 'cancelled' && work.customerId?._id && (
+                  <Link
+                    to={`/income?customerId=${work.customerId._id}&workId=${work._id}&add=1`}
+                    className="rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-yellow-300"
+                  >
+                    + Record Payment
+                  </Link>
+                )}
+              </div>
             </div>
 
             {payments.length === 0 ? (

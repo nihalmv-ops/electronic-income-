@@ -123,9 +123,11 @@ async function sumAmountInRange(
   start: Date,
   end: Date
 ): Promise<number> {
+  const sumExpression =
+    model === Income ? { $ifNull: ['$signedAmount', '$amount'] } : '$amount';
   const result = await model.aggregate<{ total: number }>([
     { $match: { [dateField]: { $gte: start, $lt: end } } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
+    { $group: { _id: null, total: { $sum: sumExpression } } },
   ]);
   return roundCurrency(result[0]?.total ?? 0);
 }
@@ -236,7 +238,7 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       {
         $group: {
           _id: { $month: { date: '$paymentDate', timezone: tzOffset } },
-          total: { $sum: '$amount' },
+          total: { $sum: { $ifNull: ['$signedAmount', '$amount'] } },
         },
       },
     ]),
@@ -268,7 +270,7 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       {
         $group: {
           _id: { $year: { date: '$paymentDate', timezone: tzOffset } },
-          total: { $sum: '$amount' },
+          total: { $sum: { $ifNull: ['$signedAmount', '$amount'] } },
         },
       },
     ]),

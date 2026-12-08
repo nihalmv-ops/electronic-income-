@@ -74,3 +74,41 @@ export async function pingDatabase(): Promise<{
     latencyMs,
   };
 }
+
+let cachedSupportsTransactions: boolean | null = null;
+
+export async function supportsTransactions(): Promise<boolean> {
+  if (cachedSupportsTransactions !== null) {
+    return cachedSupportsTransactions;
+  }
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+    return false;
+  }
+  try {
+    const info = await mongoose.connection.db.admin().command({ hello: 1 });
+    cachedSupportsTransactions = Boolean(info.setName || info.msg === 'isdbgrid');
+  } catch {
+    cachedSupportsTransactions = false;
+  }
+  return cachedSupportsTransactions;
+}
+
+export async function runWithOptionalTransaction<T>(
+  operation: (session: mongoose.ClientSession | null) => Promise<T>
+): Promise<T> {
+  const txSupported = await supportsTransactions();
+  if (!txSupported) {
+    return operation(null);
+  }
+
+  const session = await mongoose.startSession();
+  try {
+    let result!: T;
+    await session.withTransaction(async () => {
+      result = await operation(session);
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}

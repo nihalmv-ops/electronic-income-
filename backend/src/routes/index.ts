@@ -1,0 +1,25 @@
+import { Router } from 'express';
+import { authRouter } from './auth.routes';
+import { dashboardRouter } from './dashboard.routes';
+import { healthRouter } from './health.routes';
+
+export const apiRouter = Router();
+
+apiRouter.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Electrical Service Manager API v1',
+    data: {
+      version: '1.0.0',
+      healthEndpoint: '/api/v1/health',
+      endpoints: {
+        auth: '/api/v1/auth',
+        dashboard: '/api/v1/dashboard',
+      },
+    },
+  });
+});
+
+apiRouter.use('/health', healthRouter);
+apiRouter.use('/auth', authRouter);
+apiRouter.use('/dashboard', dashboardRouter);

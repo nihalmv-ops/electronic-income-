@@ -1,0 +1,83 @@
+# Electrical Service Manager
+
+Single-business Electrical Repair Business Management System with a shared TypeScript/Express/MongoDB backend serving an Admin Web Portal (React + TypeScript + Tailwind CSS) and an Admin Android App (React Native + Expo).
+
+## Current Progress
+
+- **Phase 1 (Complete):** Project initialization, TypeScript setup, MongoDB connection, 8 Mongoose collections with relationships/timestamps/financial constraints, Express server & health endpoint.
+- **Phase 2 (Complete):** Admin authentication (login, HttpOnly cookie + JWT Bearer auth, protected routes, logout, forgot/reset password), Dashboard analytics API (real MongoDB aggregations), and responsive white & dark-blue React + Tailwind Admin Dashboard with charts and recent activity.
+
+## Project Structure
+
+```text
+electric-software/
+├── package.json                 # Root helper scripts
+├── .gitignore
+├── README.md
+├── backend/                     # Node.js + Express + TypeScript + Mongoose API
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── .env.example
+│   └── src/
+│       ├── app.ts
+│       ├── server.ts
+│       ├── config/              # Env validation & MongoDB connection
+│       ├── controllers/         # auth, dashboard, health
+│       ├── middlewares/         # auth, validation, errorHandler, notFound
+│       ├── models/              # User, Customer, Work, Income, Expense, Employee, Attendance, SalaryPayment
+│       ├── routes/              # /api/v1/{health,auth,dashboard}
+│       ├── scripts/             # seedAdmin, verifyPhase1, verifyPhase2
+│       ├── services/            # auth & dashboard aggregation services
+│       ├── types/
+│       ├── utils/
+│       └── validations/         # Zod request schemas
+└── web/                         # React + TypeScript + Tailwind CSS Admin Portal
+    ├── package.json
+    ├── vite.config.ts           # Proxies /api -> http://localhost:5000 in dev
+    └── src/
+        ├── components/          # ProtectedRoute, StatCard, DashboardCharts, RecentActivitySection
+        ├── config/              # Sidebar navigation config
+        ├── context/             # AuthContext
+        ├── layouts/             # Responsive DashboardLayout
+        ├── pages/               # LoginPage, ForgotPasswordPage, DashboardPage, ModulePlaceholderPage
+        ├── services/            # Typed API client, authService, dashboardService
+        ├── types/
+        └── utils/
+```
+
+## Setup & Running Locally
+
+### 1. Backend Setup
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run seed:admin
+npm run dev
+```
+
+Default seeded admin credentials (configurable in `backend/.env`):
+- **Email:** `admin@electricalservice.local`
+- **Password:** `Admin@123456`
+
+### 2. Frontend Setup
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+### 3. Verification Scripts
+```bash
+# Typecheck & Build
+npm run backend:typecheck
+npm run backend:build
+npm run web:typecheck
+npm run web:build
+
+# Integration Verification (runs against ephemeral test DBs)
+npm --prefix backend run verify:db
+npm --prefix backend run verify:phase2
+```

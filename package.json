@@ -1,0 +1,19 @@
+{
+  "name": "electrical-service-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Electrical Service Manager - Single-business electrical repair management system (Backend API, Web Admin, Mobile Admin)",
+  "scripts": {
+    "backend:install": "npm --prefix backend install",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:build": "npm --prefix backend run build",
+    "backend:start": "npm --prefix backend run start",
+    "backend:typecheck": "npm --prefix backend run typecheck",
+    "backend:verify": "npm --prefix backend run verify:db",
+    "backend:seed": "npm --prefix backend run seed:admin",
+    "web:install": "npm --prefix web install",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "web:typecheck": "npm --prefix web run typecheck"
+  }
+}

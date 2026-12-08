@@ -9,6 +9,7 @@ Single-business Electrical Repair Business Management System with a shared TypeS
 - **Phase 3 (Complete):** Customer Management Module (`POST/GET/PUT/DELETE /api/customers`, `/api/customers/:id/works`, `/api/customers/:id/payments`), auto-generated `CUST-XXXX` IDs, duplicate phone prevention, archiving without deleting history, search/location/pending-due/status filters, pagination, and full customer profile view.
 - **Phase 4 (Complete):** Electrical Repair Work Management (`POST/GET/PUT/DELETE /api/works`, `/api/works/:id/status`, `/api/works/:id/employees`, `/api/works/:id/history`, `/api/employees`), auto-generated `WRK-XXXX` IDs, itemized materials & customer charge billing, status/date/working-days tracking, multi-employee assignments & working history, and comprehensive filtering.
 - **Phase 5 (Complete):** Income Management System (`GET /api/income/summary`, `GET /api/income/reports`, `POST /api/income`, `/api/income/:id/receipt/pdf`, `/api/income/:id/correct`, `/api/income/:id/refund`), instalment payments, idempotency & overpayment guards, authorized audit trail, printable PDF receipts, and Black & Electric Yellow UI theme.
+- **Phase 6 (Complete):** Expense Management System (`GET/POST/PUT/DELETE /api/expenses`, `/api/expenses/categories`, `/api/expenses/:id/receipt`, `/api/expenses/work/:workId`, `/api/expenses/reports`), default & custom categories, magic-byte-validated JPG/PNG/PDF receipt uploads, job-level material reconciliation, archive-instead-of-delete with audit history, and Black & Electric Yellow UI.
 
 ## Project Structure
 
@@ -86,4 +87,5 @@ npm --prefix backend run verify:phase2
 npm --prefix backend run verify:phase3
 npm --prefix backend run verify:phase4
 npm --prefix backend run verify:phase5
+npm --prefix backend run verify:phase6
 ```

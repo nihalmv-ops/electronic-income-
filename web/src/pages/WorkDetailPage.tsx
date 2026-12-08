@@ -11,6 +11,7 @@ import {
   MapPin,
   Package,
   Phone,
+  Receipt,
   UserCheck,
   Users,
   Wrench,
@@ -22,8 +23,10 @@ import { WorkStatusModal } from '../components/works/WorkStatusModal';
 import { ApiClientError } from '../services/apiClient';
 import { customerService } from '../services/customerService';
 import { employeeService } from '../services/employeeService';
+import { expenseService } from '../services/expenseService';
 import { workService } from '../services/workService';
 import type { CustomerListItem } from '../types/customer.types';
+import type { WorkExpenseSummaryResponse } from '../types/expense.types';
 import type { EmployeeSummary, WorkDetailResponse } from '../types/work.types';
 import {
   formatCurrency,
@@ -50,6 +53,7 @@ const PAYMENT_BADGE: Record<string, string> = {
 export function WorkDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [detail, setDetail] = useState<WorkDetailResponse | null>(null);
+  const [expenseSummary, setExpenseSummary] = useState<WorkExpenseSummaryResponse | null>(null);
   const [customers, setCustomers] = useState<CustomerListItem[]>([]);
   const [employees, setEmployees] = useState<EmployeeSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,8 +70,12 @@ export function WorkDetailPage() {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const response = await workService.getHistory(id);
+      const [response, expRes] = await Promise.all([
+        workService.getHistory(id),
+        expenseService.getWorkSummary(id).catch(() => null),
+      ]);
       setDetail(response);
+      setExpenseSummary(expRes);
     } catch (error) {
       setErrorMessage(
         error instanceof ApiClientError ? error.message : 'Unable to load repair work details.'
@@ -567,6 +575,88 @@ export function WorkDetailPage() {
                         </td>
                         <td className="px-6 py-3 text-right font-bold text-emerald-400">
                           +{formatCurrency(payment.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Job-Level Linked Expenses */}
+          <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-6 py-4">
+              <div className="flex items-center gap-2">
+                <Receipt className="h-4 w-4 text-rose-400" />
+                <h3 className="text-base font-bold text-white">Job-Level Expense Summary</h3>
+              </div>
+              <Link
+                to={`/expenses?workId=${work._id}&add=1`}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-yellow-400 hover:border-yellow-400/50"
+              >
+                + Log Expense
+              </Link>
+            </div>
+
+            {expenseSummary && (
+              <div className="grid grid-cols-2 gap-4 border-b border-zinc-800 bg-zinc-950/60 px-6 py-4 text-xs sm:grid-cols-4">
+                <div>
+                  <p className="text-zinc-400">Est. Work Material</p>
+                  <p className="mt-0.5 text-sm font-bold text-white">
+                    {formatCurrency(expenseSummary.summary.workEstimatedMaterialCost)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-400">Linked Material Bills</p>
+                  <p className="mt-0.5 text-sm font-bold text-yellow-300">
+                    {formatCurrency(expenseSummary.summary.linkedMaterialExpenses)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-400">Reconciled Job Cost</p>
+                  <p className="mt-0.5 text-sm font-bold text-rose-400">
+                    {formatCurrency(expenseSummary.summary.netJobExpenseCost)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-zinc-400">Est. Gross Margin</p>
+                  <p className="mt-0.5 text-sm font-bold text-emerald-400">
+                    {formatCurrency(expenseSummary.summary.estimatedGrossMargin)}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {!expenseSummary || expenseSummary.items.length === 0 ? (
+              <p className="px-6 py-6 text-center text-sm text-zinc-400">
+                No business expenses linked to this repair job yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-zinc-800 bg-zinc-950/70 text-xs font-semibold uppercase text-zinc-400">
+                      <th className="px-6 py-3">Expense ID</th>
+                      <th className="px-6 py-3">Category</th>
+                      <th className="px-6 py-3">Description</th>
+                      <th className="px-6 py-3">Date</th>
+                      <th className="px-6 py-3 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800">
+                    {expenseSummary.items.map((exp) => (
+                      <tr key={exp._id}>
+                        <td className="px-6 py-3 font-mono text-xs font-semibold text-yellow-400">
+                          {exp.expenseId}
+                        </td>
+                        <td className="px-6 py-3 text-xs text-zinc-300">{exp.categoryName}</td>
+                        <td className="px-6 py-3 text-sm text-white">{exp.description}</td>
+                        <td className="px-6 py-3 text-xs text-zinc-400">
+                          {formatDate(exp.expenseDate)}
+                        </td>
+                        <td className="px-6 py-3 text-right font-bold text-rose-400">
+                          -{formatCurrency(exp.amount)}
                         </td>
                       </tr>
                     ))}

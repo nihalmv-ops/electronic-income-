@@ -125,8 +125,12 @@ async function sumAmountInRange(
 ): Promise<number> {
   const sumExpression =
     model === Income ? { $ifNull: ['$signedAmount', '$amount'] } : '$amount';
+  const match: Record<string, unknown> = { [dateField]: { $gte: start, $lt: end } };
+  if (model === Expense) {
+    match.isArchived = { $ne: true };
+  }
   const result = await model.aggregate<{ total: number }>([
-    { $match: { [dateField]: { $gte: start, $lt: end } } },
+    { $match: match },
     { $group: { _id: null, total: { $sum: sumExpression } } },
   ]);
   return roundCurrency(result[0]?.total ?? 0);
@@ -243,7 +247,12 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       },
     ]),
     Expense.aggregate<{ _id: number; total: number }>([
-      { $match: { expenseDate: { $gte: selectedYearStart, $lt: selectedYearEnd } } },
+      {
+        $match: {
+          isArchived: { $ne: true },
+          expenseDate: { $gte: selectedYearStart, $lt: selectedYearEnd },
+        },
+      },
       {
         $group: {
           _id: { $month: { date: '$expenseDate', timezone: tzOffset } },
@@ -275,7 +284,12 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       },
     ]),
     Expense.aggregate<{ _id: number; total: number }>([
-      { $match: { expenseDate: { $gte: fiveYearStart, $lt: selectedYearEnd } } },
+      {
+        $match: {
+          isArchived: { $ne: true },
+          expenseDate: { $gte: fiveYearStart, $lt: selectedYearEnd },
+        },
+      },
       {
         $group: {
           _id: { $year: { date: '$expenseDate', timezone: tzOffset } },
@@ -311,10 +325,10 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       .populate<{ workId: { workNumber: string } | null }>('workId', 'workNumber')
       .select('receiptNumber amount paymentMethod paymentDate category customerId workId createdAt')
       .lean(),
-    Expense.find()
+    Expense.find({ isArchived: { $ne: true } })
       .sort({ expenseDate: -1, createdAt: -1 })
       .limit(5)
-      .select('title category amount paymentMethod vendorName expenseDate createdAt')
+      .select('title category categoryName amount paymentMethod vendorName expenseDate createdAt')
       .lean(),
   ]);
 

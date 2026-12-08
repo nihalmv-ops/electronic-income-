@@ -3,6 +3,7 @@ import { authRouter } from './auth.routes';
 import { customerRouter } from './customer.routes';
 import { dashboardRouter } from './dashboard.routes';
 import { employeeRouter } from './employee.routes';
+import { expenseRouter } from './expense.routes';
 import { healthRouter } from './health.routes';
 import { incomeRouter } from './income.routes';
 import { workRouter } from './work.routes';
@@ -23,6 +24,7 @@ apiRouter.get('/', (_req, res) => {
         works: '/api/works',
         employees: '/api/employees',
         income: '/api/income',
+        expenses: '/api/expenses',
       },
     },
   });
@@ -35,3 +37,4 @@ apiRouter.use('/customers', customerRouter);
 apiRouter.use('/works', workRouter);
 apiRouter.use('/employees', employeeRouter);
 apiRouter.use('/income', incomeRouter);
+apiRouter.use('/expenses', expenseRouter);

@@ -6,6 +6,7 @@ import { DashboardLayout } from './layouts/DashboardLayout';
 import { CustomerProfilePage } from './pages/CustomerProfilePage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { IncomePage } from './pages/IncomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -19,7 +20,8 @@ export function App() {
       item.path !== '/dashboard' &&
       item.path !== '/customers' &&
       item.path !== '/works' &&
-      item.path !== '/income'
+      item.path !== '/income' &&
+      item.path !== '/expenses'
   );
 
   return (
@@ -39,6 +41,7 @@ export function App() {
               <Route path="/works" element={<WorksPage />} />
               <Route path="/works/:id" element={<WorkDetailPage />} />
               <Route path="/income" element={<IncomePage />} />
+              <Route path="/expenses" element={<ExpensesPage />} />
               {secondaryNavItems.map((item) => (
                 <Route
                   key={item.path}

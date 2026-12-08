@@ -41,10 +41,12 @@ export async function apiRequest<T>(
   const { skipAuthRedirect, headers, ...restOptions } = options;
   const url = `${API_BASE_URL}${path}`;
 
+  const isFormData = typeof FormData !== 'undefined' && restOptions.body instanceof FormData;
+
   const response = await fetch(url, {
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...headers,
     },
     ...restOptions,

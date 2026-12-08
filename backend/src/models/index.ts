@@ -33,10 +33,20 @@ export {
 export {
   Expense,
   type IExpense,
+  type IExpenseAuditEntry,
+  type IExpenseReceiptAttachment,
   type ExpenseCategory,
   type ExpenseDocument,
   type ExpenseModel,
 } from './expense.model';
+export {
+  ExpenseCategoryModel,
+  DEFAULT_EXPENSE_CATEGORIES,
+  ensureDefaultExpenseCategories,
+  slugifyCategoryName,
+  type IExpenseCategory,
+  type ExpenseCategoryDocument,
+} from './expenseCategory.model';
 export {
   Employee,
   type IEmployee,

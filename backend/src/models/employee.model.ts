@@ -13,6 +13,8 @@ export interface IEmployee {
   address?: string;
   role: EmployeeRole;
   salaryType: SalaryType;
+  monthlySalary: number;
+  dailyWage: number;
   baseSalary: number;
   joiningDate: Date;
   isActive: boolean;
@@ -69,6 +71,24 @@ const employeeSchema = new Schema<IEmployee, EmployeeModel>(
       enum: ['monthly', 'daily'],
       default: 'monthly',
     },
+    monthlySalary: {
+      type: Number,
+      default: 0,
+      min: [0, 'Monthly salary cannot be negative'],
+      validate: {
+        validator: isNonNegativeFinite,
+        message: 'Monthly salary must be a non-negative finite number',
+      },
+    },
+    dailyWage: {
+      type: Number,
+      default: 0,
+      min: [0, 'Daily wage cannot be negative'],
+      validate: {
+        validator: isNonNegativeFinite,
+        message: 'Daily wage must be a non-negative finite number',
+      },
+    },
     baseSalary: {
       type: Number,
       required: [true, 'Base salary is required'],
@@ -111,9 +131,40 @@ const employeeSchema = new Schema<IEmployee, EmployeeModel>(
 );
 
 employeeSchema.pre('validate', function prepareEmployeeFields(next) {
+  if (typeof this.monthlySalary === 'number' && Number.isFinite(this.monthlySalary)) {
+    this.monthlySalary = roundCurrency(this.monthlySalary);
+  }
+  if (typeof this.dailyWage === 'number' && Number.isFinite(this.dailyWage)) {
+    this.dailyWage = roundCurrency(this.dailyWage);
+  }
   if (typeof this.baseSalary === 'number' && Number.isFinite(this.baseSalary)) {
     this.baseSalary = roundCurrency(this.baseSalary);
   }
+
+  if (this.salaryType === 'monthly') {
+    if ((this.baseSalary === undefined || this.baseSalary === null) && typeof this.monthlySalary === 'number') {
+      this.baseSalary = this.monthlySalary;
+    } else if ((!this.monthlySalary || this.monthlySalary === 0) && typeof this.baseSalary === 'number') {
+      this.monthlySalary = this.baseSalary;
+    } else if (this.isModified('monthlySalary') && !this.isModified('baseSalary')) {
+      this.baseSalary = this.monthlySalary;
+    } else if (this.isModified('baseSalary') && !this.isModified('monthlySalary')) {
+      this.monthlySalary = this.baseSalary;
+    }
+    this.dailyWage = roundCurrency(this.dailyWage ?? 0);
+  } else {
+    if ((this.baseSalary === undefined || this.baseSalary === null) && typeof this.dailyWage === 'number') {
+      this.baseSalary = this.dailyWage;
+    } else if ((!this.dailyWage || this.dailyWage === 0) && typeof this.baseSalary === 'number') {
+      this.dailyWage = this.baseSalary;
+    } else if (this.isModified('dailyWage') && !this.isModified('baseSalary')) {
+      this.baseSalary = this.dailyWage;
+    } else if (this.isModified('baseSalary') && !this.isModified('dailyWage')) {
+      this.dailyWage = this.baseSalary;
+    }
+    this.monthlySalary = roundCurrency(this.monthlySalary ?? 0);
+  }
+
   return next();
 });
 

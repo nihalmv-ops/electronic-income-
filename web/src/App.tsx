@@ -3,14 +3,18 @@ import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { SIDEBAR_NAV_ITEMS } from './config/navigation';
 import { AuthProvider } from './context/AuthContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { AttendancePage } from './pages/AttendancePage';
 import { CustomerProfilePage } from './pages/CustomerProfilePage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EmployeeProfilePage } from './pages/EmployeeProfilePage';
+import { EmployeesPage } from './pages/EmployeesPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { IncomePage } from './pages/IncomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
+import { SalaryPaymentsPage } from './pages/SalaryPaymentsPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 import { WorksPage } from './pages/WorksPage';
 
@@ -21,7 +25,10 @@ export function App() {
       item.path !== '/customers' &&
       item.path !== '/works' &&
       item.path !== '/income' &&
-      item.path !== '/expenses'
+      item.path !== '/expenses' &&
+      item.path !== '/employees' &&
+      item.path !== '/attendance' &&
+      item.path !== '/salary-payments'
   );
 
   return (
@@ -42,6 +49,10 @@ export function App() {
               <Route path="/works/:id" element={<WorkDetailPage />} />
               <Route path="/income" element={<IncomePage />} />
               <Route path="/expenses" element={<ExpensesPage />} />
+              <Route path="/employees" element={<EmployeesPage />} />
+              <Route path="/employees/:id" element={<EmployeeProfilePage />} />
+              <Route path="/attendance" element={<AttendancePage />} />
+              <Route path="/salary-payments" element={<SalaryPaymentsPage />} />
               {secondaryNavItems.map((item) => (
                 <Route
                   key={item.path}

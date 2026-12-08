@@ -15,6 +15,7 @@
     "verify:phase4": "tsx src/scripts/verifyPhase4.ts",
     "verify:phase5": "tsx src/scripts/verifyPhase5.ts",
     "verify:phase6": "tsx src/scripts/verifyPhase6.ts",
+    "verify:phase7": "tsx src/scripts/verifyPhase7.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "dependencies": {

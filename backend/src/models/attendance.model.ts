@@ -1,6 +1,20 @@
 import mongoose, { HydratedDocument, Model, Schema, Types } from 'mongoose';
 
-export type AttendanceStatus = 'present' | 'absent' | 'half_day' | 'leave';
+export type AttendanceStatus = 'present' | 'absent' | 'half_day' | 'paid_leave' | 'weekly_off' | 'leave';
+
+export interface IAttendanceAuditEntry {
+  _id?: Types.ObjectId;
+  action: 'marked' | 'corrected';
+  previousStatus?: AttendanceStatus;
+  newStatus: AttendanceStatus;
+  previousOvertimeHours?: number;
+  newOvertimeHours: number;
+  previousNotes?: string;
+  newNotes?: string;
+  reason?: string;
+  performedBy?: Types.ObjectId;
+  performedAt: Date;
+}
 
 export interface IAttendance {
   employeeId: Types.ObjectId;
@@ -11,6 +25,7 @@ export interface IAttendance {
   overtimeHours: number;
   notes?: string;
   markedBy?: Types.ObjectId;
+  auditHistory: IAttendanceAuditEntry[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,6 +36,33 @@ export type AttendanceModel = Model<IAttendance>;
 function normalizeUtcMidnight(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
+
+const attendanceAuditSchema = new Schema<IAttendanceAuditEntry>(
+  {
+    action: {
+      type: String,
+      enum: ['marked', 'corrected'],
+      required: true,
+    },
+    previousStatus: {
+      type: String,
+      enum: ['present', 'absent', 'half_day', 'paid_leave', 'weekly_off', 'leave'],
+    },
+    newStatus: {
+      type: String,
+      enum: ['present', 'absent', 'half_day', 'paid_leave', 'weekly_off', 'leave'],
+      required: true,
+    },
+    previousOvertimeHours: Number,
+    newOvertimeHours: { type: Number, required: true, default: 0 },
+    previousNotes: String,
+    newNotes: String,
+    reason: { type: String, trim: true, maxlength: 500 },
+    performedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    performedAt: { type: Date, required: true, default: Date.now },
+  },
+  { _id: true }
+);
 
 const attendanceSchema = new Schema<IAttendance, AttendanceModel>(
   {
@@ -36,7 +78,7 @@ const attendanceSchema = new Schema<IAttendance, AttendanceModel>(
     },
     status: {
       type: String,
-      enum: ['present', 'absent', 'half_day', 'leave'],
+      enum: ['present', 'absent', 'half_day', 'paid_leave', 'weekly_off', 'leave'],
       required: [true, 'Attendance status is required'],
     },
     checkInTime: {
@@ -63,6 +105,10 @@ const attendanceSchema = new Schema<IAttendance, AttendanceModel>(
     markedBy: {
       type: Schema.Types.ObjectId,
       ref: 'User',
+    },
+    auditHistory: {
+      type: [attendanceAuditSchema],
+      default: [],
     },
   },
   {

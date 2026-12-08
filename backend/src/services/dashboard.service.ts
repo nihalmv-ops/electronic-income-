@@ -5,6 +5,7 @@ import {
   Expense,
   Income,
   SalaryPayment,
+  SalaryRecord,
   Work,
 } from '../models';
 import { roundCurrency } from '../utils/money';
@@ -128,6 +129,7 @@ async function sumAmountInRange(
   const match: Record<string, unknown> = { [dateField]: { $gte: start, $lt: end } };
   if (model === Expense) {
     match.isArchived = { $ne: true };
+    match.isSalaryPayment = { $ne: true };
   }
   const result = await model.aggregate<{ total: number }>([
     { $match: match },
@@ -176,6 +178,7 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
     pendingWorksAgg,
     activeEmployees,
     paidSalariesThisMonth,
+    salaryRecordsAll,
     attendanceThisMonth,
     totalCompletedWorks,
     totalWorks,
@@ -215,7 +218,10 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
     ]),
     Employee.find({ isActive: true }).select('_id salaryType baseSalary').lean(),
     SalaryPayment.find({ paymentMonth: currentMonth, status: 'paid' })
-      .select('employeeId')
+      .select('employeeId paymentType netAmount')
+      .lean(),
+    SalaryRecord.find({ $or: [{ salaryMonth: currentMonth }, { pendingAmount: { $gt: 0 } }] })
+      .select('employeeId salaryMonth earnedSalary paidAmount pendingAmount')
       .lean(),
     Attendance.aggregate<{ _id: string; effectiveDays: number }>([
       {
@@ -250,6 +256,7 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       {
         $match: {
           isArchived: { $ne: true },
+          isSalaryPayment: { $ne: true },
           expenseDate: { $gte: selectedYearStart, $lt: selectedYearEnd },
         },
       },
@@ -287,6 +294,7 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       {
         $match: {
           isArchived: { $ne: true },
+          isSalaryPayment: { $ne: true },
           expenseDate: { $gte: fiveYearStart, $lt: selectedYearEnd },
         },
       },
@@ -332,9 +340,34 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
       .lean(),
   ]);
 
-  const paidEmployeeSet = new Set(
-    paidSalariesThisMonth.map((item) => item.employeeId.toString())
-  );
+  const fullPaidEmployeeSet = new Set<string>();
+  const partialPaidByEmployee = new Map<string, number>();
+  for (const item of paidSalariesThisMonth) {
+    const empId = item.employeeId.toString();
+    if (!item.paymentType || item.paymentType === 'salary') {
+      fullPaidEmployeeSet.add(empId);
+    } else {
+      partialPaidByEmployee.set(
+        empId,
+        roundCurrency((partialPaidByEmployee.get(empId) ?? 0) + (item.netAmount ?? 0))
+      );
+    }
+  }
+
+  const currentMonthRecordByEmployee = new Map<string, number>();
+  const priorMonthsPendingByEmployee = new Map<string, number>();
+  for (const rec of salaryRecordsAll) {
+    const empId = rec.employeeId.toString();
+    if (rec.salaryMonth === currentMonth) {
+      currentMonthRecordByEmployee.set(empId, rec.pendingAmount ?? 0);
+    } else if ((rec.pendingAmount ?? 0) > 0) {
+      priorMonthsPendingByEmployee.set(
+        empId,
+        roundCurrency((priorMonthsPendingByEmployee.get(empId) ?? 0) + rec.pendingAmount)
+      );
+    }
+  }
+
   const attendanceDaysByEmployee = new Map(
     attendanceThisMonth.map((entry) => [entry._id, entry.effectiveDays])
   );
@@ -344,18 +377,25 @@ export async function getDashboardSummary(requestedYear?: number): Promise<Dashb
 
   for (const emp of activeEmployees) {
     const empId = emp._id.toString();
-    if (paidEmployeeSet.has(empId)) {
-      continue;
+    const priorPending = priorMonthsPendingByEmployee.get(empId) ?? 0;
+    let currentPending = 0;
+
+    if (currentMonthRecordByEmployee.has(empId)) {
+      currentPending = currentMonthRecordByEmployee.get(empId) ?? 0;
+    } else if (!fullPaidEmployeeSet.has(empId)) {
+      const estimatedGross =
+        emp.salaryType === 'monthly'
+          ? emp.baseSalary
+          : roundCurrency((attendanceDaysByEmployee.get(empId) ?? 0) * emp.baseSalary);
+      const alreadyPaidPartial = partialPaidByEmployee.get(empId) ?? 0;
+      const diff = roundCurrency(estimatedGross - alreadyPaidPartial);
+      currentPending = diff > 0 ? diff : 0;
     }
 
-    pendingSalaryEmployeesCount += 1;
-    if (emp.salaryType === 'monthly') {
-      employeeSalaryPending = roundCurrency(employeeSalaryPending + emp.baseSalary);
-    } else {
-      const workedDays = attendanceDaysByEmployee.get(empId) ?? 0;
-      employeeSalaryPending = roundCurrency(
-        employeeSalaryPending + roundCurrency(workedDays * emp.baseSalary)
-      );
+    const totalEmpPending = roundCurrency(priorPending + currentPending);
+    if (totalEmpPending > 0) {
+      pendingSalaryEmployeesCount += 1;
+      employeeSalaryPending = roundCurrency(employeeSalaryPending + totalEmpPending);
     }
   }
 

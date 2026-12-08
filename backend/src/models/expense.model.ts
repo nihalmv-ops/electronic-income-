@@ -37,6 +37,8 @@ export interface IExpense {
   paymentMethod: PaymentMethod;
   vendorName?: string;
   workId?: Types.ObjectId;
+  isSalaryPayment?: boolean;
+  salaryPaymentId?: Types.ObjectId;
   receiptReference?: string;
   receiptAttachment?: IExpenseReceiptAttachment;
   idempotencyKey?: string;
@@ -64,6 +66,7 @@ const LEGACY_CATEGORY_LABELS: Record<string, string> = {
   utilities: 'Electricity bills',
   electricity_bills: 'Electricity bills',
   maintenance: 'Maintenance',
+  employee_salaries: 'Employee salaries',
   marketing: 'Marketing',
   other: 'Other expenses',
   other_expenses: 'Other expenses',
@@ -173,6 +176,15 @@ const expenseSchema = new Schema<IExpense, ExpenseModel>(
       ref: 'Work',
       index: true,
     },
+    isSalaryPayment: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    salaryPaymentId: {
+      type: Schema.Types.ObjectId,
+      ref: 'SalaryPayment',
+    },
     receiptReference: {
       type: String,
       trim: true,
@@ -221,6 +233,7 @@ const expenseSchema = new Schema<IExpense, ExpenseModel>(
 );
 
 expenseSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
+expenseSchema.index({ salaryPaymentId: 1 }, { unique: true, sparse: true });
 
 expenseSchema.pre('validate', function normalizeExpenseFields(next) {
   if (!this.title && this.description) {

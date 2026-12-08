@@ -58,14 +58,28 @@ export {
 export {
   Attendance,
   type IAttendance,
+  type IAttendanceAuditEntry,
   type AttendanceDocument,
   type AttendanceModel,
   type AttendanceStatus,
 } from './attendance.model';
 export {
+  SalaryRecord,
+  type ISalaryRecord,
+  type ISalaryRecordAuditEntry,
+  type ISalaryRulesSnapshot,
+  type ISalaryAttendanceBreakdown,
+  type SalaryRecordDocument,
+  type SalaryRecordModel,
+  type SalaryRecordStatus,
+  type AbsentDeductionMode,
+} from './salaryRecord.model';
+export {
   SalaryPayment,
   type ISalaryPayment,
+  type ISalaryPaymentAuditEntry,
   type SalaryPaymentDocument,
   type SalaryPaymentModel,
   type SalaryPaymentStatus,
+  type SalaryPaymentType,
 } from './salaryPayment.model';

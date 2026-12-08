@@ -12,7 +12,10 @@ export function DashboardLayout() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const currentNavItem =
-    SIDEBAR_NAV_ITEMS.find((item) => location.pathname === item.path) ?? SIDEBAR_NAV_ITEMS[0];
+    SIDEBAR_NAV_ITEMS.find(
+      (item) =>
+        location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
+    ) ?? SIDEBAR_NAV_ITEMS[0];
 
   async function handleLogout() {
     setIsLoggingOut(true);

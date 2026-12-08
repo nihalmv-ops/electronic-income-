@@ -6,6 +6,7 @@ Single-business Electrical Repair Business Management System with a shared TypeS
 
 - **Phase 1 (Complete):** Project initialization, TypeScript setup, MongoDB connection, 8 Mongoose collections with relationships/timestamps/financial constraints, Express server & health endpoint.
 - **Phase 2 (Complete):** Admin authentication (login, HttpOnly cookie + JWT Bearer auth, protected routes, logout, forgot/reset password), Dashboard analytics API (real MongoDB aggregations), and responsive white & dark-blue React + Tailwind Admin Dashboard with charts and recent activity.
+- **Phase 3 (Complete):** Customer Management Module (`POST/GET/PUT/DELETE /api/customers`, `/api/customers/:id/works`, `/api/customers/:id/payments`), auto-generated `CUST-XXXX` IDs, duplicate phone prevention, archiving without deleting history, search/location/pending-due/status filters, pagination, and full customer profile view.
 
 ## Project Structure
 
@@ -80,4 +81,5 @@ npm run web:build
 # Integration Verification (runs against ephemeral test DBs)
 npm --prefix backend run verify:db
 npm --prefix backend run verify:phase2
+npm --prefix backend run verify:phase3
 ```

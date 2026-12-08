@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "verify:db": "tsx src/scripts/verifyPhase1.ts",
     "verify:phase2": "tsx src/scripts/verifyPhase2.ts",
+    "verify:phase3": "tsx src/scripts/verifyPhase3.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "dependencies": {

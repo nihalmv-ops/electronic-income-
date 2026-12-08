@@ -3,13 +3,17 @@ import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { SIDEBAR_NAV_ITEMS } from './config/navigation';
 import { AuthProvider } from './context/AuthContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { CustomerProfilePage } from './pages/CustomerProfilePage';
+import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 
 export function App() {
-  const secondaryNavItems = SIDEBAR_NAV_ITEMS.filter((item) => item.path !== '/dashboard');
+  const secondaryNavItems = SIDEBAR_NAV_ITEMS.filter(
+    (item) => item.path !== '/dashboard' && item.path !== '/customers'
+  );
 
   return (
     <AuthProvider>
@@ -23,6 +27,8 @@ export function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<DashboardLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/customers/:id" element={<CustomerProfilePage />} />
               {secondaryNavItems.map((item) => (
                 <Route
                   key={item.path}

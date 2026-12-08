@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRouter } from './auth.routes';
+import { customerRouter } from './customer.routes';
 import { dashboardRouter } from './dashboard.routes';
 import { healthRouter } from './health.routes';
 
@@ -15,6 +16,7 @@ apiRouter.get('/', (_req, res) => {
       endpoints: {
         auth: '/api/v1/auth',
         dashboard: '/api/v1/dashboard',
+        customers: '/api/customers',
       },
     },
   });
@@ -23,3 +25,4 @@ apiRouter.get('/', (_req, res) => {
 apiRouter.use('/health', healthRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/dashboard', dashboardRouter);
+apiRouter.use('/customers', customerRouter);

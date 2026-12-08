@@ -1,5 +1,12 @@
+export { Counter, getNextSequence, type ICounter } from './counter.model';
 export { User, type IUser, type UserDocument, type UserModel } from './user.model';
-export { Customer, type ICustomer, type CustomerDocument, type CustomerModel } from './customer.model';
+export {
+  Customer,
+  normalizePhoneDigits,
+  type ICustomer,
+  type CustomerDocument,
+  type CustomerModel,
+} from './customer.model';
 export {
   Work,
   type IWork,

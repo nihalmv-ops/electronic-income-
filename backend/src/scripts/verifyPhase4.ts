@@ -305,6 +305,27 @@ async function runPhase4Verification(): Promise<void> {
     assert.equal(historyBody.data.payments.length, 1);
     assert.equal(historyBody.data.payments[0].receiptNumber, 'RCP-401');
 
+    // Per-work profit calculation endpoint (GET /api/works/:id/profit)
+    const profitRes = await fetch(`${apiBase}/works/${work1._id}/profit`, {
+      headers: authHeaders,
+    });
+    assert.equal(profitRes.status, 200);
+    const profitBody = (await profitRes.json()) as {
+      data: {
+        profit: {
+          totalCustomerBill: number;
+          cashReceived: number;
+          effectiveMaterialCost: number;
+          billedProfit: number;
+          realizedProfit: number;
+        };
+      };
+    };
+    assert.equal(profitBody.data.profit.totalCustomerBill, 3500);
+    assert.equal(profitBody.data.profit.cashReceived, 1500);
+    assert.equal(profitBody.data.profit.billedProfit, 3500 - profitBody.data.profit.effectiveMaterialCost);
+    assert.equal(profitBody.data.profit.realizedProfit, 1500 - profitBody.data.profit.effectiveMaterialCost);
+
     // Filters: date, customer, employee, status, pendingPaymentsOnly, completedOnly
     const byDateRes = await fetch(
       `${apiBase}/works?date=${scheduledStr}&dateField=scheduled`,

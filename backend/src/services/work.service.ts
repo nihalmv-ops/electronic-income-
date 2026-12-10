@@ -102,13 +102,160 @@ function syncAssignmentHistory(
   return updatedHistory;
 }
 
+const MATERIAL_CATEGORY_SLUGS = new Set(['electrical_materials', 'materials']);
+
+export interface WorkProfitSummary {
+  totalCustomerBill: number;
+  cashReceived: number;
+  outstandingBalance: number;
+  workEstimatedMaterialCost: number;
+  linkedMaterialExpenses: number;
+  linkedOtherExpenses: number;
+  effectiveMaterialCost: number;
+  reconciledDirectCost: number;
+  materialProfit: number;
+  serviceAndOtherRevenue: number;
+  billedProfit: number;
+  billedMarginPercent: number;
+  realizedProfit: number;
+  estimatedStaffCost: number;
+  netProfitAfterStaff: number;
+  realizedProfitAfterStaff: number;
+  doubleCountingPrevented: boolean;
+}
+
+async function computeWorkProfitMap(
+  works: Array<{
+    _id: Types.ObjectId;
+    assignedEmployeeIds?: Array<Types.ObjectId | { _id: Types.ObjectId }>;
+    workingDays?: number;
+    materialCost?: number;
+    materialCustomerCharge?: number;
+    laborCharge?: number;
+    otherCharges?: number;
+    discount?: number;
+    totalAmount: number;
+    paidAmount: number;
+  }>
+): Promise<Map<string, WorkProfitSummary>> {
+  const result = new Map<string, WorkProfitSummary>();
+  if (works.length === 0) return result;
+
+  const workIds = works.map((w) => w._id);
+  const empIdSet = new Set<string>();
+  for (const w of works) {
+    for (const empRef of w.assignedEmployeeIds ?? []) {
+      const id =
+        typeof empRef === 'object' && empRef !== null && '_id' in empRef
+          ? empRef._id.toString()
+          : String(empRef);
+      if (mongoose.Types.ObjectId.isValid(id)) {
+        empIdSet.add(id);
+      }
+    }
+  }
+
+  const [expenseRows, employeeRows] = await Promise.all([
+    Expense.find({
+      workId: { $in: workIds },
+      isArchived: { $ne: true },
+    })
+      .select('workId category amount')
+      .lean(),
+    empIdSet.size > 0
+      ? Employee.find({ _id: { $in: Array.from(empIdSet) } })
+          .select('salaryType baseSalary monthlySalary dailyWage')
+          .lean()
+      : Promise.resolve([]),
+  ]);
+
+  const expensesByWork = new Map<string, { material: number; other: number }>();
+  for (const exp of expenseRows) {
+    if (!exp.workId) continue;
+    const key = exp.workId.toString();
+    const bucket = expensesByWork.get(key) ?? { material: 0, other: 0 };
+    if (MATERIAL_CATEGORY_SLUGS.has(exp.category)) {
+      bucket.material = roundCurrency(bucket.material + exp.amount);
+    } else {
+      bucket.other = roundCurrency(bucket.other + exp.amount);
+    }
+    expensesByWork.set(key, bucket);
+  }
+
+  const employeeDailyRateMap = new Map<string, number>();
+  for (const emp of employeeRows) {
+    const rate =
+      emp.salaryType === 'daily'
+        ? emp.dailyWage || emp.baseSalary
+        : roundCurrency((emp.monthlySalary || emp.baseSalary) / 30);
+    employeeDailyRateMap.set(emp._id.toString(), rate);
+  }
+
+  for (const work of works) {
+    const id = work._id.toString();
+    const expBucket = expensesByWork.get(id) ?? { material: 0, other: 0 };
+    const workEstMat = roundCurrency(work.materialCost ?? 0);
+    const linkedMat = expBucket.material;
+    const linkedOther = expBucket.other;
+    const usesActualMatReceipts = linkedMat > 0;
+    const effectiveMaterialCost = usesActualMatReceipts ? linkedMat : workEstMat;
+    const reconciledDirectCost = roundCurrency(effectiveMaterialCost + linkedOther);
+
+    const days = work.workingDays && work.workingDays > 0 ? work.workingDays : 1;
+    let estimatedStaffCost = 0;
+    for (const empRef of work.assignedEmployeeIds ?? []) {
+      const empId =
+        typeof empRef === 'object' && empRef !== null && '_id' in empRef
+          ? empRef._id.toString()
+          : String(empRef);
+      const dailyRate = employeeDailyRateMap.get(empId) ?? 0;
+      estimatedStaffCost = roundCurrency(estimatedStaffCost + dailyRate * days);
+    }
+
+    const totalCustomerBill = roundCurrency(work.totalAmount);
+    const cashReceived = roundCurrency(work.paidAmount);
+    const outstandingBalance = roundCurrency(Math.max(0, totalCustomerBill - cashReceived));
+    const materialProfit = roundCurrency((work.materialCustomerCharge ?? 0) - effectiveMaterialCost);
+    const serviceAndOtherRevenue = roundCurrency(
+      (work.laborCharge ?? 0) + (work.otherCharges ?? 0) - (work.discount ?? 0)
+    );
+    const billedProfit = roundCurrency(totalCustomerBill - reconciledDirectCost);
+    const billedMarginPercent =
+      totalCustomerBill > 0 ? roundCurrency((billedProfit / totalCustomerBill) * 100) : 0;
+    const realizedProfit = roundCurrency(cashReceived - reconciledDirectCost);
+
+    result.set(id, {
+      totalCustomerBill,
+      cashReceived,
+      outstandingBalance,
+      workEstimatedMaterialCost: workEstMat,
+      linkedMaterialExpenses: linkedMat,
+      linkedOtherExpenses: linkedOther,
+      effectiveMaterialCost,
+      reconciledDirectCost,
+      materialProfit,
+      serviceAndOtherRevenue,
+      billedProfit,
+      billedMarginPercent,
+      realizedProfit,
+      estimatedStaffCost,
+      netProfitAfterStaff: roundCurrency(billedProfit - estimatedStaffCost),
+      realizedProfitAfterStaff: roundCurrency(realizedProfit - estimatedStaffCost),
+      doubleCountingPrevented: usesActualMatReceipts && workEstMat > 0,
+    });
+  }
+
+  return result;
+}
+
 function serializeWorkFinancials<
   T extends { totalAmount: number; paidAmount: number; _id: Types.ObjectId | string }
->(work: T) {
+>(work: T, profitSummary?: WorkProfitSummary) {
   return {
     ...work,
     _id: work._id.toString(),
     balanceAmount: roundCurrency(Math.max(0, work.totalAmount - work.paidAmount)),
+    ...(profitSummary ? { profitSummary } : {}),
   };
 }
 
@@ -241,7 +388,7 @@ export async function listWorks(query: ListWorksQuery) {
 
   const skip = (query.page - 1) * query.limit;
 
-  const [items, totalItems, statusCountsAgg, pendingPaymentsCount] = await Promise.all([
+  const [items, totalItems, statusCountsAgg, pendingPaymentsCount, completedWorksAll] = await Promise.all([
     Work.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -257,13 +404,34 @@ export async function listWorks(query: ListWorksQuery) {
       status: { $ne: 'cancelled' },
       $expr: { $gt: ['$totalAmount', '$paidAmount'] },
     }),
+    Work.find({ status: 'completed' })
+      .select('_id assignedEmployeeIds workingDays materialCost materialCustomerCharge laborCharge otherCharges discount totalAmount paidAmount')
+      .lean(),
   ]);
+
+  const [itemProfitMap, completedProfitMap] = await Promise.all([
+    computeWorkProfitMap(items),
+    computeWorkProfitMap(completedWorksAll),
+  ]);
+
+  let completedBilled = 0;
+  let completedReceived = 0;
+  let completedDirectCost = 0;
+  let completedBilledProfit = 0;
+  let completedRealizedProfit = 0;
+  for (const profit of completedProfitMap.values()) {
+    completedBilled = roundCurrency(completedBilled + profit.totalCustomerBill);
+    completedReceived = roundCurrency(completedReceived + profit.cashReceived);
+    completedDirectCost = roundCurrency(completedDirectCost + profit.reconciledDirectCost);
+    completedBilledProfit = roundCurrency(completedBilledProfit + profit.billedProfit);
+    completedRealizedProfit = roundCurrency(completedRealizedProfit + profit.realizedProfit);
+  }
 
   const statusMap = new Map(statusCountsAgg.map((s) => [s._id, s.count]));
   const totalPages = Math.max(1, Math.ceil(totalItems / query.limit));
 
   return {
-    items: items.map((item) => serializeWorkFinancials(item)),
+    items: items.map((item) => serializeWorkFinancials(item, itemProfitMap.get(item._id.toString()))),
     pagination: {
       page: query.page,
       limit: query.limit,
@@ -280,6 +448,14 @@ export async function listWorks(query: ListWorksQuery) {
       completed: statusMap.get('completed') ?? 0,
       cancelled: statusMap.get('cancelled') ?? 0,
       pendingPaymentsCount,
+      completedProfitSummary: {
+        completedCount: completedWorksAll.length,
+        totalBilled: completedBilled,
+        totalReceived: completedReceived,
+        totalDirectCost: completedDirectCost,
+        totalBilledProfit: completedBilledProfit,
+        totalRealizedProfit: completedRealizedProfit,
+      },
     },
   };
 }
@@ -296,17 +472,44 @@ export async function getWorkById(id: string) {
     throw new AppError('Repair work not found', 404);
   }
 
-  const payments = await Income.find({ workId: work._id })
-    .sort({ paymentDate: -1, createdAt: -1 })
-    .select('receiptNumber amount paymentDate paymentMethod category transactionReference notes createdAt')
-    .lean();
+  const [payments, profitMap] = await Promise.all([
+    Income.find({ workId: work._id })
+      .sort({ paymentDate: -1, createdAt: -1 })
+      .select('receiptNumber amount signedAmount entryType paymentDate paymentMethod category transactionReference notes createdAt')
+      .lean(),
+    computeWorkProfitMap([work]),
+  ]);
 
   return {
-    work: serializeWorkFinancials(work),
+    work: serializeWorkFinancials(work, profitMap.get(work._id.toString())),
     payments: payments.map((p) => ({
       ...p,
       _id: p._id.toString(),
     })),
+  };
+}
+
+export async function getWorkProfitDetails(id: string) {
+  const work = await Work.findById(id)
+    .populate('customerId', 'customerId name phone')
+    .populate('assignedEmployeeIds', 'employeeCode name role salaryType baseSalary monthlySalary dailyWage')
+    .lean();
+
+  if (!work) {
+    throw new AppError('Repair work not found', 404);
+  }
+
+  const profitMap = await computeWorkProfitMap([work]);
+  const profit = profitMap.get(work._id.toString())!;
+
+  return {
+    workId: work._id.toString(),
+    workNumber: work.workNumber,
+    title: work.title,
+    status: work.status,
+    paymentStatus: work.paymentStatus,
+    workingDays: work.workingDays ?? 0,
+    profit,
   };
 }
 

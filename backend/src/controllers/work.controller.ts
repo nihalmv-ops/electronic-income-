@@ -4,6 +4,7 @@ import {
   createWork,
   deleteWork,
   getWorkById,
+  getWorkProfitDetails,
   listWorks,
   updateWork,
   updateWorkStatus,
@@ -57,6 +58,15 @@ export const getWorkByIdController = asyncHandler(async (req: Request, res: Resp
 
 export const getWorkHistoryController = asyncHandler(async (req: Request, res: Response) => {
   const result = await getWorkById(req.params.id);
+
+  res.status(200).json({
+    success: true,
+    data: result,
+  });
+});
+
+export const getWorkProfitController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await getWorkProfitDetails(req.params.id);
 
   res.status(200).json({
     success: true,

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
+  Calculator,
   Calendar,
   CheckCircle2,
   CreditCard,
@@ -12,6 +13,7 @@ import {
   Package,
   Phone,
   Receipt,
+  TrendingUp,
   UserCheck,
   Users,
   Wrench,
@@ -64,6 +66,8 @@ export function WorkDetailPage() {
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [inspectEmployeeId, setInspectEmployeeId] = useState<string | null>(null);
+  const [includeStaffWageCost, setIncludeStaffWageCost] = useState(false);
+  const [customExtraCost, setCustomExtraCost] = useState('0');
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -369,6 +373,137 @@ export function WorkDetailPage() {
               </div>
             </section>
           </div>
+
+          {/* Per-Work Profit Calculation & Margin Breakdown */}
+          {work.profitSummary && (() => {
+            const p = work.profitSummary;
+            const extraAdj = Math.max(0, Number(customExtraCost || 0) || 0);
+            const staffDed = includeStaffWageCost ? p.estimatedStaffCost : 0;
+            const effectiveTotalCost = p.reconciledDirectCost + staffDed + extraAdj;
+            const calcBilledProfit = p.totalCustomerBill - effectiveTotalCost;
+            const calcRealizedProfit = p.cashReceived - effectiveTotalCost;
+            const calcMargin =
+              p.totalCustomerBill > 0
+                ? Math.round((calcBilledProfit / p.totalCustomerBill) * 1000) / 10
+                : 0;
+
+            return (
+              <section
+                id="profit-calculation"
+                className="rounded-2xl border border-yellow-400/35 bg-zinc-900 p-6 shadow-card"
+              >
+                <div className="flex flex-col gap-3 border-b border-zinc-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400 text-zinc-950">
+                      <Calculator className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-base font-bold text-white">
+                          Work Profit Calculation
+                        </h3>
+                        {work.status === 'completed' && (
+                          <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                            Completed Job Final Profit
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400">
+                        Compares customer billing &amp; actual cash received against reconciled material &amp; linked expenses.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50">
+                      <input
+                        type="checkbox"
+                        checked={includeStaffWageCost}
+                        onChange={(e) => setIncludeStaffWageCost(e.target.checked)}
+                        className="h-3.5 w-3.5 accent-yellow-400"
+                      />
+                      Deduct Est. Staff Wage ({formatCurrency(p.estimatedStaffCost)})
+                    </label>
+                    <div className="flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs">
+                      <span className="text-zinc-400">Extra Cost:</span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={customExtraCost}
+                        onChange={(e) => setCustomExtraCost(e.target.value)}
+                        className="w-20 bg-transparent font-semibold text-yellow-400 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                    <p className="text-xs text-zinc-400">Total Customer Bill</p>
+                    <p className="mt-1 text-xl font-bold text-white">
+                      {formatCurrency(p.totalCustomerBill)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      Mat Charge: {formatCurrency(work.materialCustomerCharge)} • Labour/Other:{' '}
+                      {formatCurrency(p.serviceAndOtherRevenue)}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                    <p className="text-xs text-zinc-400">Total Reconciled Cost</p>
+                    <p className="mt-1 text-xl font-bold text-rose-400">
+                      {formatCurrency(effectiveTotalCost)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      Mat Cost: {formatCurrency(p.effectiveMaterialCost)} • Linked Exp:{' '}
+                      {formatCurrency(p.linkedOtherExpenses)}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-yellow-400/35 bg-zinc-950 p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-yellow-400">Billed Job Profit</p>
+                      <span className="rounded bg-yellow-400/15 px-1.5 py-0.5 text-[10px] font-bold text-yellow-400">
+                        {calcMargin}% margin
+                      </span>
+                    </div>
+                    <p
+                      className={`mt-1 text-xl font-extrabold ${
+                        calcBilledProfit >= 0 ? 'text-yellow-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {formatCurrency(calcBilledProfit)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-400">
+                      Material Markup Profit: {formatCurrency(p.materialProfit)}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-emerald-500/30 bg-zinc-950 p-4">
+                    <div className="flex items-center gap-1.5">
+                      <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+                      <p className="text-xs font-semibold text-emerald-300">
+                        Realized Cash Profit
+                      </p>
+                    </div>
+                    <p
+                      className={`mt-1 text-xl font-extrabold ${
+                        calcRealizedProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {formatCurrency(calcRealizedProfit)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-400">
+                      Cash In ({formatCurrency(p.cashReceived)}) less Cost
+                      {p.outstandingBalance > 0
+                        ? ` • ${formatCurrency(p.outstandingBalance)} due`
+                        : ' • Fully settled'}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Assigned Employees & Assignment History */}
           <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-card">

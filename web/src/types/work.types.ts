@@ -67,6 +67,26 @@ export interface WorkPopulatedCustomer {
   location?: string;
 }
 
+export interface WorkProfitSummary {
+  totalCustomerBill: number;
+  cashReceived: number;
+  outstandingBalance: number;
+  workEstimatedMaterialCost: number;
+  linkedMaterialExpenses: number;
+  linkedOtherExpenses: number;
+  effectiveMaterialCost: number;
+  reconciledDirectCost: number;
+  materialProfit: number;
+  serviceAndOtherRevenue: number;
+  billedProfit: number;
+  billedMarginPercent: number;
+  realizedProfit: number;
+  estimatedStaffCost: number;
+  netProfitAfterStaff: number;
+  realizedProfitAfterStaff: number;
+  doubleCountingPrevented: boolean;
+}
+
 export interface WorkRecord {
   _id: string;
   workNumber: string;
@@ -100,6 +120,7 @@ export interface WorkRecord {
   paidAmount: number;
   balanceAmount: number;
   paymentStatus: WorkPaymentStatus;
+  profitSummary?: WorkProfitSummary;
   notes?: string;
   createdBy?: {
     _id: string;
@@ -153,6 +174,14 @@ export interface ListWorksResponse {
     completed: number;
     cancelled: number;
     pendingPaymentsCount: number;
+    completedProfitSummary?: {
+      completedCount: number;
+      totalBilled: number;
+      totalReceived: number;
+      totalDirectCost: number;
+      totalBilledProfit: number;
+      totalRealizedProfit: number;
+    };
   };
 }
 

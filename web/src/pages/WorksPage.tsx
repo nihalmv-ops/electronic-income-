@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
+  TrendingUp,
   UserCheck,
   Wrench,
 } from 'lucide-react';
@@ -233,6 +234,52 @@ export function WorksPage() {
         </div>
       )}
 
+      {/* Completed Works Profit Overview */}
+      {data?.summary.completedProfitSummary && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-yellow-400/25 bg-zinc-900 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-yellow-400">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-yellow-400">
+                Completed Works Profit Overview ({data.summary.completedProfitSummary.completedCount} jobs)
+              </p>
+              <p className="text-xs text-zinc-400">
+                Billed: {formatCurrency(data.summary.completedProfitSummary.totalBilled)} • Cost:{' '}
+                {formatCurrency(data.summary.completedProfitSummary.totalDirectCost)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <div>
+              <span className="text-zinc-400">Completed Billed Profit: </span>
+              <strong className="text-sm text-yellow-400">
+                {formatCurrency(data.summary.completedProfitSummary.totalBilledProfit)}
+              </strong>
+            </div>
+            <div>
+              <span className="text-zinc-400">Realized Cash Profit: </span>
+              <strong className="text-sm text-emerald-400">
+                {formatCurrency(data.summary.completedProfitSummary.totalRealizedProfit)}
+              </strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCompletedOnly(true);
+                setStatusFilter('completed');
+                setPage(1);
+              }}
+              className="rounded-lg border border-yellow-400/40 bg-zinc-950 px-3 py-1.5 font-semibold text-yellow-400 hover:bg-yellow-400/10"
+            >
+              Show Completed Only
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Filter Bar */}
       <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-card">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
@@ -437,6 +484,7 @@ export function WorksPage() {
                     <th className="px-5 py-3.5">Dates</th>
                     <th className="px-5 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Billing &amp; Balance</th>
+                    <th className="px-5 py-3.5 text-right">Work Profit</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -505,6 +553,40 @@ export function WorksPage() {
                             {formatEnumLabel(work.paymentStatus)}
                           </span>
                         </div>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        {work.profitSummary ? (
+                          <Link
+                            to={`/works/${work._id}#profit-calculation`}
+                            title="Open Work Profit Calculation"
+                            className="inline-block text-right hover:underline"
+                          >
+                            <p
+                              className={`font-bold ${
+                                work.profitSummary.billedProfit >= 0
+                                  ? 'text-yellow-400'
+                                  : 'text-rose-400'
+                              }`}
+                            >
+                              {formatCurrency(work.profitSummary.billedProfit)}
+                            </p>
+                            <p className="text-[11px] text-zinc-400">
+                              Cash:{' '}
+                              <span
+                                className={
+                                  work.profitSummary.realizedProfit >= 0
+                                    ? 'text-emerald-400'
+                                    : 'text-rose-400'
+                                }
+                              >
+                                {formatCurrency(work.profitSummary.realizedProfit)}
+                              </span>{' '}
+                              ({work.profitSummary.billedMarginPercent}%)
+                            </p>
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-zinc-500">—</span>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1">
@@ -592,6 +674,11 @@ export function WorksPage() {
                       <p className="text-[11px] text-amber-300">
                         Bal: {formatCurrency(work.balanceAmount)}
                       </p>
+                      {work.profitSummary && (
+                        <p className="text-[11px] font-semibold text-yellow-400">
+                          Profit: {formatCurrency(work.profitSummary.billedProfit)} ({work.profitSummary.billedMarginPercent}%)
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">

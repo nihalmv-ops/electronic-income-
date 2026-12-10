@@ -5,6 +5,7 @@ import {
   deleteWorkController,
   getWorkByIdController,
   getWorkHistoryController,
+  getWorkProfitController,
   listWorksController,
   updateWorkController,
   updateWorkStatusController,
@@ -28,6 +29,7 @@ workRouter.post('/', validateRequest({ body: createWorkSchema }), createWorkCont
 workRouter.get('/', validateRequest({ query: listWorksQuerySchema }), listWorksController);
 workRouter.get('/:id', validateRequest({ params: workIdParamSchema }), getWorkByIdController);
 workRouter.get('/:id/history', validateRequest({ params: workIdParamSchema }), getWorkHistoryController);
+workRouter.get('/:id/profit', validateRequest({ params: workIdParamSchema }), getWorkProfitController);
 workRouter.put(
   '/:id',
   validateRequest({ params: workIdParamSchema, body: updateWorkSchema }),

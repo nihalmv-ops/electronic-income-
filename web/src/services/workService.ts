@@ -52,6 +52,21 @@ export const workService = {
     return response.data;
   },
 
+  async getProfit(id: string) {
+    const response = await apiRequest<{
+      workId: string;
+      workNumber: string;
+      title: string;
+      status: string;
+      paymentStatus: string;
+      workingDays: number;
+      profit: import('../types/work.types').WorkProfitSummary;
+    }>(`/api/works/${id}/profit`, {
+      method: 'GET',
+    });
+    return response.data;
+  },
+
   async update(id: string, payload: Partial<SaveWorkPayload>): Promise<WorkDetailResponse> {
     const response = await apiRequest<WorkDetailResponse>(`/api/works/${id}`, {
       method: 'PUT',

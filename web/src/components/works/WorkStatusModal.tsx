@@ -8,6 +8,7 @@ interface WorkStatusModalProps {
   work: WorkRecord | null;
   onClose: () => void;
   onSaved: (work: WorkRecord) => void;
+  onRequestSettle?: (work: WorkRecord) => void;
 }
 
 function toDateTimeInput(iso?: string): string {
@@ -21,13 +22,19 @@ function toDateTimeInput(iso?: string): string {
   ).padStart(2, '0')}`;
 }
 
-export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps) {
+export function WorkStatusModal({
+  work,
+  onClose,
+  onSaved,
+  onRequestSettle,
+}: WorkStatusModalProps) {
   const [status, setStatus] = useState<
     'new' | 'assigned' | 'in_progress' | 'completed' | 'cancelled'
   >('new');
   const [actualStartDate, setActualStartDate] = useState('');
   const [completedDate, setCompletedDate] = useState('');
   const [workingDays, setWorkingDays] = useState('0');
+  const [openSettlementAfter, setOpenSettlementAfter] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -37,6 +44,7 @@ export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps
     setActualStartDate(toDateTimeInput(work.actualStartDate));
     setCompletedDate(toDateTimeInput(work.completedDate));
     setWorkingDays(String(work.workingDays ?? 0));
+    setOpenSettlementAfter(true);
     setErrorMessage(null);
   }, [work]);
 
@@ -63,6 +71,9 @@ export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps
         workingDays: Number(workingDays) || 0,
       });
       onSaved(response.work);
+      if (status === 'completed' && openSettlementAfter && onRequestSettle) {
+        onRequestSettle(response.work);
+      }
     } catch (error) {
       setErrorMessage(
         error instanceof ApiClientError ? error.message : 'Unable to update work status.'
@@ -142,6 +153,18 @@ export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps
             />
           </div>
 
+          {status === 'completed' && onRequestSettle && (
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-3 py-2.5 text-xs font-semibold text-yellow-300">
+              <input
+                type="checkbox"
+                checked={openSettlementAfter}
+                onChange={(e) => setOpenSettlementAfter(e.target.checked)}
+                className="h-4 w-4 accent-yellow-400"
+              />
+              Open Income &amp; Expense settlement modal right after saving
+            </label>
+          )}
+
           <div>
             <label htmlFor="status-end" className="mb-1 block text-xs font-medium text-zinc-400">
               Completion Date &amp; Time
@@ -154,6 +177,18 @@ export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-yellow-400 focus:outline-none"
             />
           </div>
+
+          {status === 'completed' && onRequestSettle && (
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-3 py-2.5 text-xs font-semibold text-yellow-300">
+              <input
+                type="checkbox"
+                checked={openSettlementAfter}
+                onChange={(e) => setOpenSettlementAfter(e.target.checked)}
+                className="h-4 w-4 accent-yellow-400"
+              />
+              Open Income &amp; Expense settlement modal right after saving
+            </label>
+          )}
 
           <div>
             <label htmlFor="status-days" className="mb-1 block text-xs font-medium text-zinc-400">
@@ -169,6 +204,18 @@ export function WorkStatusModal({ work, onClose, onSaved }: WorkStatusModalProps
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-yellow-400 focus:outline-none"
             />
           </div>
+
+          {status === 'completed' && onRequestSettle && (
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-3 py-2.5 text-xs font-semibold text-yellow-300">
+              <input
+                type="checkbox"
+                checked={openSettlementAfter}
+                onChange={(e) => setOpenSettlementAfter(e.target.checked)}
+                className="h-4 w-4 accent-yellow-400"
+              />
+              Open Income &amp; Expense settlement modal right after saving
+            </label>
+          )}
 
           <div className="flex justify-end gap-3 border-t border-zinc-800 pt-4">
             <button

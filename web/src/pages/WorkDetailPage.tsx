@@ -16,11 +16,14 @@ import {
   TrendingUp,
   UserCheck,
   Users,
+  Wallet,
   Wrench,
 } from 'lucide-react';
+import { ReceiptPreviewModal } from '../components/income/ReceiptPreviewModal';
 import { AssignEmployeesModal } from '../components/works/AssignEmployeesModal';
 import { EmployeeWorkHistoryModal } from '../components/works/EmployeeWorkHistoryModal';
 import { WorkFormModal } from '../components/works/WorkFormModal';
+import { WorkSettlementModal } from '../components/works/WorkSettlementModal';
 import { WorkStatusModal } from '../components/works/WorkStatusModal';
 import { ApiClientError } from '../services/apiClient';
 import { customerService } from '../services/customerService';
@@ -65,6 +68,8 @@ export function WorkDetailPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [isSettleOpen, setIsSettleOpen] = useState(false);
+  const [receiptIncomeId, setReceiptIncomeId] = useState<string | null>(null);
   const [inspectEmployeeId, setInspectEmployeeId] = useState<string | null>(null);
   const [includeStaffWageCost, setIncludeStaffWageCost] = useState(false);
   const [customExtraCost, setCustomExtraCost] = useState('0');
@@ -166,6 +171,14 @@ export function WorkDetailPage() {
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Change Status
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSettleOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-yellow-400/50 bg-yellow-400/15 px-3.5 py-2 text-xs font-bold text-yellow-400 hover:bg-yellow-400/25"
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              Complete Income &amp; Expense
             </button>
             <button
               type="button"
@@ -837,6 +850,25 @@ export function WorkDetailPage() {
           setBannerMessage(`Work status updated to ${formatEnumLabel(updated.status)}.`);
           void loadDetail();
         }}
+        onRequestSettle={() => setIsSettleOpen(true)}
+      />
+
+      <WorkSettlementModal
+        work={isSettleOpen ? work ?? null : null}
+        onClose={() => setIsSettleOpen(false)}
+        onCompleted={(msg, createdIncomeId) => {
+          setIsSettleOpen(false);
+          setBannerMessage(msg);
+          if (createdIncomeId) {
+            setReceiptIncomeId(createdIncomeId);
+          }
+          void loadDetail();
+        }}
+      />
+
+      <ReceiptPreviewModal
+        paymentId={receiptIncomeId}
+        onClose={() => setReceiptIncomeId(null)}
       />
 
       <EmployeeWorkHistoryModal

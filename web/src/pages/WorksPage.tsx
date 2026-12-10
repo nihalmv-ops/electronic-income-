@@ -12,11 +12,14 @@ import {
   Trash2,
   TrendingUp,
   UserCheck,
+  Wallet,
   Wrench,
 } from 'lucide-react';
 import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
+import { ReceiptPreviewModal } from '../components/income/ReceiptPreviewModal';
 import { AssignEmployeesModal } from '../components/works/AssignEmployeesModal';
 import { WorkFormModal } from '../components/works/WorkFormModal';
+import { WorkSettlementModal } from '../components/works/WorkSettlementModal';
 import { WorkStatusModal } from '../components/works/WorkStatusModal';
 import { ApiClientError } from '../services/apiClient';
 import { customerService } from '../services/customerService';
@@ -69,6 +72,8 @@ export function WorksPage() {
   const [editingWork, setEditingWork] = useState<WorkRecord | null>(null);
   const [assignTarget, setAssignTarget] = useState<WorkRecord | null>(null);
   const [statusTarget, setStatusTarget] = useState<WorkRecord | null>(null);
+  const [settleTarget, setSettleTarget] = useState<WorkRecord | null>(null);
+  const [receiptIncomeId, setReceiptIncomeId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WorkRecord | null>(null);
 
   useEffect(() => {
@@ -615,6 +620,14 @@ export function WorksPage() {
                           </button>
                           <button
                             type="button"
+                            onClick={() => setSettleTarget(work)}
+                            title="Complete Work & Income / Expense"
+                            className="rounded-lg border border-yellow-400/40 bg-yellow-400/10 p-1.5 text-yellow-400 hover:bg-yellow-400/20"
+                          >
+                            <Wallet className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => {
                               setFormMode('edit');
                               setEditingWork(work);
@@ -701,6 +714,13 @@ export function WorksPage() {
                       className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-emerald-400"
                     >
                       Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSettleTarget(work)}
+                      className="flex-1 rounded-lg border border-yellow-400/40 bg-yellow-400/10 py-1.5 text-xs font-bold text-yellow-400"
+                    >
+                      Income &amp; Exp
                     </button>
                     <button
                       type="button"
@@ -813,6 +833,25 @@ export function WorksPage() {
           );
           void fetchWorks();
         }}
+        onRequestSettle={(completedWork) => setSettleTarget(completedWork)}
+      />
+
+      <WorkSettlementModal
+        work={settleTarget}
+        onClose={() => setSettleTarget(null)}
+        onCompleted={(msg, createdIncomeId) => {
+          setSettleTarget(null);
+          setBannerMessage(msg);
+          if (createdIncomeId) {
+            setReceiptIncomeId(createdIncomeId);
+          }
+          void fetchWorks();
+        }}
+      />
+
+      <ReceiptPreviewModal
+        paymentId={receiptIncomeId}
+        onClose={() => setReceiptIncomeId(null)}
       />
 
       <DeleteConfirmModal

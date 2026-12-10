@@ -1,7 +1,9 @@
 import mongoose, { Types } from 'mongoose';
+import { runWithOptionalTransaction } from '../config/database';
 import {
   Expense,
   ExpenseCategoryModel,
+  SalaryPayment,
   Work,
   ensureDefaultExpenseCategories,
   slugifyCategoryName,
@@ -940,5 +942,42 @@ export async function getExpenseReport(query: ExpenseReportQuery) {
       upiTotal: roundCurrency(rawTotals?.upiTotal ?? 0),
       bankTransferTotal: roundCurrency(rawTotals?.bankTransferTotal ?? 0),
     },
+  };
+}
+
+export async function permanentlyDeleteExpense(id: string, force = false) {
+  const expense = await Expense.findById(id).lean();
+  if (!expense) {
+    throw new AppError('Expense record not found', 404);
+  }
+
+  if (!force && (expense.isSalaryPayment || expense.salaryPaymentId || expense.workId)) {
+    const linkDesc = expense.salaryPaymentId
+      ? 'an active Salary Payment voucher'
+      : 'a Repair Work';
+    throw new AppError(
+      `Expense ${expense.expenseId} is linked to ${linkDesc}. Confirm Force Delete to remove this expense entry permanently.`,
+      409
+    );
+  }
+
+  await runWithOptionalTransaction(async (session) => {
+    if (expense.salaryPaymentId) {
+      await SalaryPayment.updateOne(
+        { _id: expense.salaryPaymentId },
+        { $unset: { linkedExpenseId: '' } },
+        { session: session ?? undefined }
+      );
+    }
+    await Expense.deleteOne({ _id: expense._id }, { session: session ?? undefined });
+  });
+
+  if (expense.receiptAttachment?.fileName) {
+    await deleteReceiptFileIfExists(expense.receiptAttachment.fileName).catch(() => undefined);
+  }
+
+  return {
+    id,
+    expenseId: expense.expenseId,
   };
 }

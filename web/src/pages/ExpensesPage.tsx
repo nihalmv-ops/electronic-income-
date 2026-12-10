@@ -16,9 +16,11 @@ import {
   RotateCcw,
   Search,
   Tag,
+  Trash2,
   TrendingDown,
   Wallet,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import {
   Bar,
   BarChart,
@@ -98,6 +100,7 @@ export function ExpensesPage() {
   const [preselectWorkId, setPreselectWorkId] = useState<string | undefined>();
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [detailExpenseId, setDetailExpenseId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ExpenseRecord | null>(null);
 
   // Support deep link from WorkDetailPage (?workId=...&add=1)
   useEffect(() => {
@@ -768,6 +771,14 @@ export function ExpensesPage() {
                                   <Archive className="h-4 w-4" />
                                 )}
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(exp)}
+                                title="Delete Expense Permanently"
+                                className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -812,6 +823,14 @@ export function ExpensesPage() {
                           className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-zinc-200"
                         >
                           Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(exp)}
+                          title="Delete Expense Permanently"
+                          className="rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -1118,6 +1137,23 @@ export function ExpensesPage() {
         onClose={() => setDetailExpenseId(null)}
         onChanged={(msg) => {
           setBannerMessage(msg);
+          refreshAll();
+        }}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.expenseId}` : 'Delete Expense'}
+        description={
+          deleteTarget
+            ? `Permanently delete ${deleteTarget.title} (${formatCurrency(deleteTarget.amount)}) and any attached receipt?`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await expenseService.deletePermanent(deleteTarget._id, force);
+          setBannerMessage(`Expense ${deleteTarget.expenseId} permanently deleted.`);
           refreshAll();
         }}
       />

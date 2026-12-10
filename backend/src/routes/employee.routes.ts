@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createEmployeeController,
+  deleteEmployeeController,
   getEmployeeProfileController,
   getEmployeeWorksController,
   listEmployeesController,
@@ -42,4 +43,9 @@ employeeRouter.get(
   '/:id/works',
   validateRequest({ params: employeeIdParamSchema }),
   getEmployeeWorksController
+);
+employeeRouter.delete(
+  '/:id',
+  validateRequest({ params: employeeIdParamSchema }),
+  deleteEmployeeController
 );

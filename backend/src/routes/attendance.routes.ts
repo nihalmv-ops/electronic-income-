@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   bulkMarkAttendanceController,
   correctAttendanceController,
+  deleteAttendanceController,
   getAttendanceReportsController,
   listAttendanceController,
   markAttendanceController,
@@ -45,4 +46,9 @@ attendanceRouter.put(
   '/:id',
   validateRequest({ params: attendanceIdParamSchema, body: correctAttendanceSchema }),
   correctAttendanceController
+);
+attendanceRouter.delete(
+  '/:id',
+  validateRequest({ params: attendanceIdParamSchema }),
+  deleteAttendanceController
 );

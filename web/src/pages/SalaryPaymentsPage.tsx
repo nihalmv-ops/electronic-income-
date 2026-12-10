@@ -10,9 +10,11 @@ import {
   Plus,
   Printer,
   Sliders,
+  Trash2,
   Wallet,
   X,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import {
   Bar,
   BarChart,
@@ -107,6 +109,11 @@ export function SalaryPaymentsPage() {
 
   // Printable Receipt Preview Modal
   const [receiptData, setReceiptData] = useState<SalaryReceiptData | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { kind: 'record'; record: SalaryRecordItem }
+    | { kind: 'payment'; payment: SalaryPaymentItem }
+    | null
+  >(null);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -660,15 +667,25 @@ export function SalaryPaymentsPage() {
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right">
-                            {rec.pendingAmount > 0 && (
+                            <div className="inline-flex items-center gap-1.5">
+                              {rec.pendingAmount > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => openPaymentModalForRecord(rec)}
+                                  className="rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-yellow-300"
+                                >
+                                  Pay Balance
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => openPaymentModalForRecord(rec)}
-                                className="rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-yellow-300"
+                                title="Delete Salary Record"
+                                onClick={() => setDeleteTarget({ kind: 'record', record: rec })}
+                                className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10"
                               >
-                                Pay Balance
+                                <Trash2 className="h-4 w-4" />
                               </button>
-                            )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -775,11 +792,19 @@ export function SalaryPaymentsPage() {
                                 type="button"
                                 title="Cancel Payout"
                                 onClick={() => void handleCancelPayment(pay)}
-                                className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-rose-400 hover:border-rose-500/50"
+                                className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-amber-300 hover:border-amber-500/50"
                               >
                                 <Ban className="h-4 w-4" />
                               </button>
                             )}
+                            <button
+                              type="button"
+                              title="Delete Voucher Permanently"
+                              onClick={() => setDeleteTarget({ kind: 'payment', payment: pay })}
+                              className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1162,6 +1187,38 @@ export function SalaryPaymentsPage() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={
+          deleteTarget?.kind === 'record'
+            ? `Delete ${deleteTarget.record.salaryId}`
+            : deleteTarget?.kind === 'payment'
+              ? `Delete ${deleteTarget.payment.paymentId}`
+              : 'Delete Payroll Entry'
+        }
+        description={
+          deleteTarget?.kind === 'record'
+            ? `Permanently delete monthly salary calculation ${deleteTarget.record.salaryId} (${deleteTarget.record.salaryMonth})?`
+            : deleteTarget?.kind === 'payment'
+              ? `Permanently delete salary voucher ${deleteTarget.payment.receiptNumber || deleteTarget.payment.paymentId} (${formatCurrency(deleteTarget.payment.netAmount)})?`
+              : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          if (deleteTarget.kind === 'record') {
+            await salaryService.deleteRecord(deleteTarget.record._id, force);
+            setFeedback(`Salary record ${deleteTarget.record.salaryId} permanently deleted.`);
+          } else {
+            await salaryService.deletePayment(deleteTarget.payment._id, force);
+            setFeedback(
+              `Salary voucher ${deleteTarget.payment.paymentId} permanently deleted and balances recalculated.`
+            );
+          }
+          await loadAll();
+        }}
+      />
     </div>
   );
 }

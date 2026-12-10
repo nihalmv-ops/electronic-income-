@@ -3,6 +3,8 @@ import {
   adjustSalaryRecordController,
   calculateSalaryController,
   cancelSalaryPaymentController,
+  deleteSalaryPaymentController,
+  deleteSalaryRecordController,
   generateSalaryController,
   getSalaryReceiptController,
   getSalaryReceiptPdfController,
@@ -70,6 +72,11 @@ salaryRouter.get(
   validateRequest({ params: salaryPaymentIdParamSchema }),
   getSalaryReceiptPdfController
 );
+salaryRouter.delete(
+  '/payments/:id',
+  validateRequest({ params: salaryPaymentIdParamSchema }),
+  deleteSalaryPaymentController
+);
 salaryRouter.get(
   '/reports',
   validateRequest({ query: salaryReportQuerySchema }),
@@ -79,4 +86,9 @@ salaryRouter.put(
   '/:id',
   validateRequest({ params: salaryRecordIdParamSchema, body: adjustSalaryRecordSchema }),
   adjustSalaryRecordController
+);
+salaryRouter.delete(
+  '/:id',
+  validateRequest({ params: salaryRecordIdParamSchema }),
+  deleteSalaryRecordController
 );

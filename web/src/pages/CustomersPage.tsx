@@ -12,8 +12,10 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Trash2,
   Users,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { ArchiveCustomerModal } from '../components/customers/ArchiveCustomerModal';
 import { CustomerFormModal } from '../components/customers/CustomerFormModal';
 import { ApiClientError } from '../services/apiClient';
@@ -46,6 +48,7 @@ export function CustomersPage() {
 
   const [archiveTarget, setArchiveTarget] = useState<CustomerRecord | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CustomerRecord | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -427,6 +430,14 @@ export function CustomersPage() {
                               <Archive className="h-4 w-4" />
                             )}
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(customer)}
+                            title="Delete customer permanently"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 transition hover:border-rose-500/40 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -515,6 +526,14 @@ export function CustomersPage() {
                         </>
                       )}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(customer)}
+                      className="inline-flex items-center justify-center rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
+                      title="Delete permanently"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -583,6 +602,23 @@ export function CustomersPage() {
         isSubmitting={isArchiving}
         onCancel={() => setArchiveTarget(null)}
         onConfirm={() => void handleConfirmArchive()}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.customerId}` : 'Delete Customer'}
+        description={
+          deleteTarget
+            ? `Permanently delete ${deleteTarget.name} (${deleteTarget.customerId})? If this customer has repair works or payments, you will be warned before recalculating.`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await customerService.deletePermanent(deleteTarget._id, force);
+          setBannerMessage(`Customer ${deleteTarget.customerId} permanently deleted.`);
+          await fetchCustomers();
+        }}
       />
     </div>
   );

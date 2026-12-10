@@ -10,6 +10,7 @@ import {
   getWorkExpenseSummaryController,
   listCategoriesController,
   listExpensesController,
+  permanentlyDeleteExpenseController,
   restoreExpenseController,
   updateCategoryController,
   updateExpenseController,
@@ -96,6 +97,11 @@ expenseRouter.delete(
   '/:id',
   validateRequest({ params: expenseIdParamSchema }),
   archiveExpenseController
+);
+expenseRouter.delete(
+  '/:id/permanent',
+  validateRequest({ params: expenseIdParamSchema }),
+  permanentlyDeleteExpenseController
 );
 expenseRouter.post(
   '/:id/restore',

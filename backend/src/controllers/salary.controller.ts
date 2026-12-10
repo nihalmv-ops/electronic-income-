@@ -3,6 +3,8 @@ import {
   adjustSalaryRecord,
   calculateSalaryPreview,
   cancelSalaryPayment,
+  deleteSalaryPayment,
+  deleteSalaryRecord,
   generateMonthlySalary,
   getSalaryReceiptData,
   getSalaryReceiptPdf,
@@ -156,3 +158,27 @@ export const getSalaryReceiptPdfController = asyncHandler(async (req: Request, r
   res.setHeader('Content-Length', buffer.length);
   res.status(200).send(buffer);
 });
+
+export const deleteSalaryRecordController = asyncHandler(async (req: Request, res: Response) => {
+  const force = req.query.force === 'true' || req.query.force === '1';
+  const result = await deleteSalaryRecord(req.params.id, force);
+
+  res.status(200).json({
+    success: true,
+    message: `Salary record ${result.salaryId} permanently deleted`,
+    data: result,
+  });
+});
+
+export const deleteSalaryPaymentController = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    const force = req.query.force === 'true' || req.query.force === '1';
+    const result = await deleteSalaryPayment(req.params.id, force, req.admin?.id);
+
+    res.status(200).json({
+      success: true,
+      message: `Salary voucher ${result.paymentId} permanently deleted`,
+      data: result,
+    });
+  }
+);

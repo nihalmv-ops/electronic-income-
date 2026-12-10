@@ -6,6 +6,7 @@ import {
   getCustomerProfileController,
   getCustomerWorksController,
   listCustomersController,
+  permanentlyDeleteCustomerController,
   updateCustomerController,
 } from '../controllers/customer.controller';
 import { requireAdminAuth } from '../middlewares/auth.middleware';
@@ -38,6 +39,11 @@ customerRouter.delete(
   '/:id',
   validateRequest({ params: customerIdParamSchema }),
   archiveCustomerController
+);
+customerRouter.delete(
+  '/:id/permanent',
+  validateRequest({ params: customerIdParamSchema }),
+  permanentlyDeleteCustomerController
 );
 customerRouter.get(
   '/:id/works',

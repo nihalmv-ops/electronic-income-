@@ -195,4 +195,20 @@ export const salaryService = {
     );
     return response.data;
   },
+
+  async deleteRecord(recordId: string, force = false): Promise<{ id: string; salaryId: string }> {
+    const response = await apiRequest<{ id: string; salaryId: string }>(
+      `/api/salaries/${recordId}?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
+
+  async deletePayment(paymentId: string, force = false): Promise<{ id: string; paymentId: string }> {
+    const response = await apiRequest<{ id: string; paymentId: string }>(
+      `/api/salaries/payments/${paymentId}?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
 };

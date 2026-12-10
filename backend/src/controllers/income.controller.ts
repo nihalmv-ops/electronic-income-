@@ -9,6 +9,7 @@ import {
   getIncomeSummary,
   getWorkPaymentsSummary,
   listIncome,
+  permanentlyDeleteIncome,
   refundPayment,
 } from '../services/income.service';
 import { generateReceiptPdfBuffer } from '../services/pdfReceipt.service';
@@ -169,3 +170,16 @@ export const rejectDeleteIncomeController = asyncHandler(async (_req: Request, _
     405
   );
 });
+
+export const permanentlyDeleteIncomeController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const force = req.query.force === 'true' || req.query.force === '1';
+    const result = await permanentlyDeleteIncome(req.params.id, force);
+
+    res.status(200).json({
+      success: true,
+      message: `Income record ${result.receiptNumber} permanently deleted`,
+      data: result,
+    });
+  }
+);

@@ -16,8 +16,10 @@ import {
   Printer,
   Search,
   Smartphone,
+  Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import {
   Bar,
   BarChart,
@@ -104,6 +106,7 @@ export function IncomePage() {
   const [preselectWork, setPreselectWork] = useState<string | undefined>();
   const [detailPaymentId, setDetailPaymentId] = useState<string | null>(null);
   const [receiptPaymentId, setReceiptPaymentId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ListIncomeResponse['items'][number] | null>(null);
 
   // Support deep link from WorkDetailPage (?customerId=...&workId=...&add=1)
   useEffect(() => {
@@ -639,6 +642,14 @@ export function IncomePage() {
                                 >
                                   <FileText className="h-4 w-4" />
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTarget(item)}
+                                  title="Delete Payment Permanently"
+                                  className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -690,6 +701,14 @@ export function IncomePage() {
                             className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-zinc-200"
                           >
                             Details / Refund
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            title="Delete Payment"
+                            className="rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
@@ -987,6 +1006,25 @@ export function IncomePage() {
         onOpenReceipt={(id) => {
           setDetailPaymentId(null);
           setReceiptPaymentId(id);
+        }}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.receiptNumber}` : 'Delete Payment'}
+        description={
+          deleteTarget
+            ? `Permanently delete ${deleteTarget.receiptNumber} (${formatCurrency(
+                deleteTarget.amount
+              )})? Linked work balances will be recalculated if forced.`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await incomeService.deletePermanent(deleteTarget._id, force);
+          setBannerMessage(`Payment ${deleteTarget.receiptNumber} permanently deleted.`);
+          refreshAll();
         }}
       />
     </div>

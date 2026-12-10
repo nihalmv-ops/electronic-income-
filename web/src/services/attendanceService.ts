@@ -111,4 +111,12 @@ export const attendanceService = {
     );
     return response.data;
   },
+
+  async delete(attendanceId: string, force = false): Promise<{ id: string; date: string }> {
+    const response = await apiRequest<{ id: string; date: string }>(
+      `/api/attendance/${attendanceId}?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
 };

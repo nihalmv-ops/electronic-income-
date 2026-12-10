@@ -7,8 +7,10 @@ import {
   ClipboardList,
   Edit3,
   History,
+  Trash2,
   X,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { StatCard } from '../components/dashboard/StatCard';
 import { ApiClientError } from '../services/apiClient';
 import { attendanceService } from '../services/attendanceService';
@@ -99,6 +101,7 @@ export function AttendancePage() {
   const [corrNotes, setCorrNotes] = useState('');
   const [corrReason, setCorrReason] = useState('');
   const [isSavingCorrection, setIsSavingCorrection] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<AttendanceRecord | null>(null);
 
   const loadEmployees = useCallback(async () => {
     const list = await employeeService.list({ status: 'all' });
@@ -542,14 +545,24 @@ export function AttendancePage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openCorrectionModal(rec)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50 hover:text-yellow-400"
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              Correct
-                            </button>
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openCorrectionModal(rec)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs font-semibold text-zinc-200 hover:border-yellow-400/50 hover:text-yellow-400"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                                Correct
+                              </button>
+                              <button
+                                type="button"
+                                title="Delete Attendance Record"
+                                onClick={() => setDeleteTarget(rec)}
+                                className="rounded-lg border border-zinc-700 bg-zinc-950 p-1 text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -838,6 +851,27 @@ export function AttendancePage() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Delete Attendance Record"
+        description={
+          deleteTarget
+            ? `Permanently delete attendance record for ${
+                typeof deleteTarget.employeeId === 'object'
+                  ? deleteTarget.employeeId.name
+                  : 'Employee'
+              } on ${new Date(deleteTarget.date).toISOString().slice(0, 10)}?`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await attendanceService.delete(deleteTarget._id, force);
+          setFeedback('Attendance record permanently deleted.');
+          await loadData();
+        }}
+      />
     </div>
   );
 }

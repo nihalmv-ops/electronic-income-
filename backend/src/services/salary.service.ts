@@ -1074,3 +1074,82 @@ export async function getSalaryReports(query: SalaryReportQuery) {
     },
   };
 }
+
+export async function deleteSalaryRecord(id: string, force = false) {
+  await ensureSalaryIndexesOnce();
+
+  const record = await SalaryRecord.findById(id).lean();
+  if (!record) {
+    throw new AppError('Salary record not found', 404);
+  }
+
+  const linkedPaymentsCount = await SalaryPayment.countDocuments({
+    salaryRecordId: record._id,
+    status: 'paid',
+  });
+
+  if (!force && linkedPaymentsCount > 0) {
+    throw new AppError(
+      `Salary record ${record.salaryId} has ${linkedPaymentsCount} active salary payment voucher(s) totaling ${record.paidAmount}. Confirm Force Delete to remove this monthly salary record and unlink those vouchers.`,
+      409
+    );
+  }
+
+  await runWithOptionalTransaction(async (session) => {
+    await SalaryPayment.updateMany(
+      { salaryRecordId: record._id },
+      { $unset: { salaryRecordId: '' } },
+      { session: session ?? undefined }
+    );
+    await SalaryRecord.deleteOne({ _id: record._id }, { session: session ?? undefined });
+  });
+
+  return {
+    id,
+    salaryId: record.salaryId,
+  };
+}
+
+export async function deleteSalaryPayment(paymentId: string, force = false, adminId?: string) {
+  await ensureSalaryIndexesOnce();
+
+  const payment = await SalaryPayment.findById(paymentId).lean();
+  if (!payment) {
+    throw new AppError('Salary payment voucher not found', 404);
+  }
+
+  if (!force && (payment.linkedExpenseId || payment.salaryRecordId)) {
+    throw new AppError(
+      `Salary voucher ${payment.receiptNumber || payment.paymentId} is linked to a business expense and/or monthly salary record. Confirm Force Delete to remove the voucher, delete its linked expense, and recalculate pending salary.`,
+      409
+    );
+  }
+
+  const adminObjectId = adminId ? new mongoose.Types.ObjectId(adminId) : undefined;
+
+  await runWithOptionalTransaction(async (session) => {
+    if (payment.linkedExpenseId) {
+      await Expense.deleteOne(
+        { _id: payment.linkedExpenseId },
+        { session: session ?? undefined }
+      );
+    }
+    await SalaryPayment.deleteOne({ _id: payment._id }, { session: session ?? undefined });
+
+    if (payment.salaryRecordId) {
+      await recomputeSalaryRecordPayments(
+        payment.salaryRecordId,
+        session,
+        'payment_cancelled',
+        -payment.netAmount,
+        `Voucher ${payment.paymentId} permanently deleted`,
+        adminObjectId
+      );
+    }
+  });
+
+  return {
+    id: paymentId,
+    paymentId: payment.paymentId,
+  };
+}

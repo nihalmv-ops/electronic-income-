@@ -9,10 +9,12 @@ import {
   Search,
   ToggleLeft,
   ToggleRight,
+  Trash2,
   UserCheck,
   Users,
   Wallet,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { StatCard } from '../components/dashboard/StatCard';
 import { EmployeeFormModal } from '../components/employees/EmployeeFormModal';
 import { ApiClientError } from '../services/apiClient';
@@ -33,6 +35,7 @@ export function EmployeesPage() {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<EmployeeListItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EmployeeListItem | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchInput.trim()), 250);
@@ -342,6 +345,14 @@ export function EmployeesPage() {
                             <ToggleLeft className="h-4 w-4 text-zinc-500" />
                           )}
                         </button>
+                        <button
+                          type="button"
+                          title="Delete Employee"
+                          onClick={() => setDeleteTarget(emp)}
+                          className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -363,6 +374,23 @@ export function EmployeesPage() {
               : `Registered ${saved.name} (${saved.employeeCode}).`
           );
           void loadEmployees();
+        }}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.employeeCode}` : 'Delete Employee'}
+        description={
+          deleteTarget
+            ? `Permanently delete employee ${deleteTarget.name} (${deleteTarget.employeeCode})?`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await employeeService.delete(deleteTarget._id, force);
+          setFeedback(`Employee ${deleteTarget.employeeCode} permanently deleted.`);
+          await loadEmployees();
         }}
       />
     </div>

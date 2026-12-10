@@ -59,6 +59,14 @@ export const customerService = {
     return response.data.customer;
   },
 
+  async deletePermanent(id: string, force = false): Promise<{ id: string; customerId: string }> {
+    const response = await apiRequest<{ id: string; customerId: string }>(
+      `/api/customers/${id}/permanent?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
+
   async restore(id: string): Promise<CustomerRecord> {
     return this.update(id, { isArchived: false });
   },

@@ -1,7 +1,9 @@
 import mongoose, { Types } from 'mongoose';
+import { runWithOptionalTransaction } from '../config/database';
 import {
   Attendance,
   Employee,
+  Expense,
   SalaryPayment,
   SalaryRecord,
   Work,
@@ -465,5 +467,74 @@ export async function getEmployeeProfile(employeeId: string) {
     },
     salaryRecords,
     paymentHistory: salaryPayments,
+  };
+}
+
+export async function deleteEmployee(id: string, force = false) {
+  const employee = await Employee.findById(id).lean();
+  if (!employee) {
+    throw new AppError('Employee not found', 404);
+  }
+
+  const empObjId = new mongoose.Types.ObjectId(id);
+  const [worksCount, attendanceCount, salaryRecordsCount, paymentDocs] = await Promise.all([
+    Work.countDocuments({
+      $or: [
+        { assignedEmployeeIds: empObjId },
+        { 'assignmentHistory.employeeId': empObjId },
+      ],
+    }),
+    Attendance.countDocuments({ employeeId: empObjId }),
+    SalaryRecord.countDocuments({ employeeId: empObjId }),
+    SalaryPayment.find({ employeeId: empObjId }).select('_id').lean(),
+  ]);
+
+  const paymentsCount = paymentDocs.length;
+  if (!force && (worksCount > 0 || attendanceCount > 0 || salaryRecordsCount > 0 || paymentsCount > 0)) {
+    throw new AppError(
+      `Employee ${employee.employeeCode} has ${worksCount} work assignment(s), ${attendanceCount} attendance log(s), ${salaryRecordsCount} salary record(s), and ${paymentsCount} salary voucher(s). Confirm Force Delete to remove employee and all linked payroll & attendance records.`,
+      409
+    );
+  }
+
+  const paymentIds = paymentDocs.map((p) => p._id);
+
+  await runWithOptionalTransaction(async (session) => {
+    if (worksCount > 0) {
+      await Work.updateMany(
+        {
+          $or: [
+            { assignedEmployeeIds: empObjId },
+            { 'assignmentHistory.employeeId': empObjId },
+          ],
+        },
+        {
+          $pull: {
+            assignedEmployeeIds: empObjId,
+            assignmentHistory: { employeeId: empObjId },
+          },
+        },
+        { session: session ?? undefined }
+      );
+    }
+    if (paymentIds.length > 0) {
+      await Expense.deleteMany(
+        { salaryPaymentId: { $in: paymentIds } },
+        { session: session ?? undefined }
+      );
+      await SalaryPayment.deleteMany({ employeeId: empObjId }, { session: session ?? undefined });
+    }
+    if (salaryRecordsCount > 0) {
+      await SalaryRecord.deleteMany({ employeeId: empObjId }, { session: session ?? undefined });
+    }
+    if (attendanceCount > 0) {
+      await Attendance.deleteMany({ employeeId: empObjId }, { session: session ?? undefined });
+    }
+    await Employee.deleteOne({ _id: empObjId }, { session: session ?? undefined });
+  });
+
+  return {
+    id,
+    employeeCode: employee.employeeCode,
   };
 }

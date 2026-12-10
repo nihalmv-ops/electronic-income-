@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {
   createEmployee,
+  deleteEmployee,
   getEmployeeProfile,
   getEmployeeWorkHistory,
   listEmployees,
@@ -97,5 +98,17 @@ export const getEmployeeWorksController = asyncHandler(async (req: Request, res:
   res.status(200).json({
     success: true,
     data: history,
+  });
+});
+
+export const deleteEmployeeController = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const force = req.query.force === 'true' || req.query.force === '1';
+  const result = await deleteEmployee(id, force);
+
+  res.status(200).json({
+    success: true,
+    message: `Employee ${result.employeeCode} permanently deleted`,
+    data: result,
   });
 });

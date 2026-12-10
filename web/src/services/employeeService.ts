@@ -96,4 +96,12 @@ export const employeeService = {
     );
     return response.data;
   },
+
+  async delete(employeeId: string, force = false): Promise<{ id: string; employeeCode: string }> {
+    const response = await apiRequest<{ id: string; employeeCode: string }>(
+      `/api/employees/${employeeId}?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
 };

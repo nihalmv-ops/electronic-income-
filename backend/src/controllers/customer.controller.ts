@@ -6,6 +6,7 @@ import {
   getCustomerProfile,
   getCustomerWorks,
   listCustomers,
+  permanentlyDeleteCustomer,
   updateCustomer,
 } from '../services/customer.service';
 import type { AuthenticatedRequest } from '../types/api.types';
@@ -77,6 +78,20 @@ export const archiveCustomerController = asyncHandler(async (req: Request, res: 
     data: { customer },
   });
 });
+
+export const permanentlyDeleteCustomerController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const force = req.query.force === 'true' || req.query.force === '1';
+    const result = await permanentlyDeleteCustomer(id, force);
+
+    res.status(200).json({
+      success: true,
+      message: `Customer ${result.customerId} permanently deleted`,
+      data: result,
+    });
+  }
+);
 
 export const getCustomerWorksController = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;

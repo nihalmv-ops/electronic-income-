@@ -10,6 +10,7 @@ import {
   getWorkExpenseSummary,
   listExpenseCategories,
   listExpenses,
+  permanentlyDeleteExpense,
   restoreExpense,
   updateExpense,
   updateExpenseCategory,
@@ -221,3 +222,16 @@ export const getWorkExpenseSummaryController = asyncHandler(async (req: Request,
     data: result,
   });
 });
+
+export const permanentlyDeleteExpenseController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const force = req.query.force === 'true' || req.query.force === '1';
+    const result = await permanentlyDeleteExpense(req.params.id, force);
+
+    res.status(200).json({
+      success: true,
+      message: `Expense ${result.expenseId} permanently deleted`,
+      data: result,
+    });
+  }
+);

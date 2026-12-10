@@ -1,5 +1,6 @@
 import mongoose, { type PipelineStage, Types } from 'mongoose';
-import { Customer, Income, Work, normalizePhoneDigits } from '../models';
+import { runWithOptionalTransaction } from '../config/database';
+import { Customer, Expense, Income, Work, normalizePhoneDigits } from '../models';
 import { AppError } from '../utils/AppError';
 import { roundCurrency } from '../utils/money';
 import type {
@@ -366,6 +367,52 @@ export async function archiveCustomer(id: string) {
   }
 
   return customer;
+}
+
+export async function permanentlyDeleteCustomer(id: string, force = false) {
+  const customer = await Customer.findById(id).lean();
+  if (!customer) {
+    throw new AppError('Customer not found', 404);
+  }
+
+  const customerObjId = new mongoose.Types.ObjectId(id);
+  const [workDocs, incomeCount] = await Promise.all([
+    Work.find({ customerId: customerObjId }).select('_id').lean(),
+    Income.countDocuments({ customerId: customerObjId }),
+  ]);
+
+  const workCount = workDocs.length;
+  if (!force && (workCount > 0 || incomeCount > 0)) {
+    throw new AppError(
+      `Customer ${customer.customerId} has ${workCount} repair job(s) and ${incomeCount} payment record(s). Confirm Force Delete to permanently delete this customer along with those linked jobs and payments.`,
+      409
+    );
+  }
+
+  const workIds = workDocs.map((w) => w._id);
+  await runWithOptionalTransaction(async (session) => {
+    if (workIds.length > 0) {
+      await Expense.updateMany(
+        { workId: { $in: workIds } },
+        { $unset: { workId: '' } },
+        { session: session ?? undefined }
+      );
+    }
+    if (incomeCount > 0) {
+      await Income.deleteMany({ customerId: customerObjId }, { session: session ?? undefined });
+    }
+    if (workCount > 0) {
+      await Work.deleteMany({ customerId: customerObjId }, { session: session ?? undefined });
+    }
+    await Customer.deleteOne({ _id: customerObjId }, { session: session ?? undefined });
+  });
+
+  return {
+    id,
+    customerId: customer.customerId,
+    deletedWorksCount: workCount,
+    deletedPaymentsCount: incomeCount,
+  };
 }
 
 export async function getCustomerWorks(id: string, query: CustomerHistoryQuery) {

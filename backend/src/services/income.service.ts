@@ -966,3 +966,75 @@ export async function getIncomeReport(query: IncomeReportQuery) {
     },
   };
 }
+
+export async function permanentlyDeleteIncome(id: string, force = false) {
+  const payment = await Income.findById(id);
+  if (!payment) {
+    throw new AppError('Income payment record not found', 404);
+  }
+
+  const childRefundsCount = await Income.countDocuments({ parentPaymentId: payment._id });
+  if (!force && (payment.workId || childRefundsCount > 0)) {
+    throw new AppError(
+      `Payment ${payment.receiptNumber} (${payment.paymentId}) ${
+        payment.workId ? 'is linked to a repair work ' : ''
+      }${childRefundsCount > 0 ? `and has ${childRefundsCount} refund record(s) ` : ''}. Confirm Force Delete to remove it and automatically recalculate the work's paid & pending balance.`,
+      409
+    );
+  }
+
+  await runWithOptionalTransaction(async (session) => {
+    const parentId = payment.parentPaymentId;
+    const isRefundEntry = payment.entryType === 'refund' && parentId;
+    const workId = payment.workId;
+
+    if (childRefundsCount > 0) {
+      await Income.deleteMany(
+        { parentPaymentId: payment._id },
+        { session: session ?? undefined }
+      );
+    }
+
+    await Income.deleteOne({ _id: payment._id }, { session: session ?? undefined });
+
+    if (isRefundEntry) {
+      const remainingRefundsAgg = await Income.aggregate<{ totalRefunded: number }>([
+        { $match: { parentPaymentId: parentId, entryType: 'refund' } },
+        { $group: { _id: null, totalRefunded: { $sum: '$amount' } } },
+      ]).session(session);
+      const totalRefunded = roundCurrency(remainingRefundsAgg[0]?.totalRefunded ?? 0);
+      const parentDoc = await Income.findById(parentId).session(session);
+      if (parentDoc) {
+        parentDoc.refundedAmount = totalRefunded;
+        if (totalRefunded <= 0) {
+          parentDoc.status = 'completed';
+        } else if (totalRefunded >= parentDoc.amount) {
+          parentDoc.status = 'refunded';
+        } else {
+          parentDoc.status = 'partially_refunded';
+        }
+        await parentDoc.save({ session: session ?? undefined });
+      }
+    }
+
+    if (workId) {
+      const workIncomeAgg = await Income.aggregate<{ totalPaid: number }>([
+        { $match: { workId } },
+        { $group: { _id: null, totalPaid: { $sum: { $ifNull: ['$signedAmount', '$amount'] } } } },
+      ]).session(session);
+      const recalculatedPaid = Math.max(0, roundCurrency(workIncomeAgg[0]?.totalPaid ?? 0));
+      const workDoc = await Work.findById(workId).session(session);
+      if (workDoc) {
+        workDoc.paidAmount = recalculatedPaid;
+        await workDoc.save({ session: session ?? undefined });
+      }
+    }
+  });
+
+  return {
+    id,
+    paymentId: payment.paymentId,
+    receiptNumber: payment.receiptNumber,
+    recalculatedWork: Boolean(payment.workId),
+  };
+}

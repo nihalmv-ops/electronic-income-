@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   bulkMarkAttendance,
   correctAttendance,
+  deleteAttendance,
   getAttendanceReports,
   listAttendance,
   markAttendance,
@@ -90,3 +91,14 @@ export const getAttendanceReportsController = asyncHandler(
     });
   }
 );
+
+export const deleteAttendanceController = asyncHandler(async (req: Request, res: Response) => {
+  const force = req.query.force === 'true' || req.query.force === '1';
+  const result = await deleteAttendance(req.params.id, force);
+
+  res.status(200).json({
+    success: true,
+    message: `Attendance record for ${result.date} permanently deleted`,
+    data: result,
+  });
+});

@@ -10,6 +10,7 @@ import {
   getIncomeSummaryController,
   getWorkIncomeHistoryController,
   listIncomeController,
+  permanentlyDeleteIncomeController,
   refundPaymentController,
   rejectDeleteIncomeController,
 } from '../controllers/income.controller';
@@ -79,4 +80,9 @@ incomeRouter.delete(
   '/:id',
   validateRequest({ params: incomeIdParamSchema }),
   rejectDeleteIncomeController
+);
+incomeRouter.delete(
+  '/:id/permanent',
+  validateRequest({ params: incomeIdParamSchema }),
+  permanentlyDeleteIncomeController
 );

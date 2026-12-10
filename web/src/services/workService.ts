@@ -88,10 +88,13 @@ export const workService = {
     return response.data;
   },
 
-  async delete(id: string): Promise<{ id: string; workNumber: string }> {
-    const response = await apiRequest<{ id: string; workNumber: string }>(`/api/works/${id}`, {
-      method: 'DELETE',
-    });
+  async delete(id: string, force = false): Promise<{ id: string; workNumber: string }> {
+    const response = await apiRequest<{ id: string; workNumber: string }>(
+      `/api/works/${id}?force=${force ? 'true' : 'false'}`,
+      {
+        method: 'DELETE',
+      }
+    );
     return response.data;
   },
 };

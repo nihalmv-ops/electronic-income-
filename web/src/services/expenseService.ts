@@ -110,6 +110,14 @@ export const expenseService = {
     return response.data;
   },
 
+  async deletePermanent(id: string, force = false): Promise<{ id: string; expenseId: string }> {
+    const response = await apiRequest<{ id: string; expenseId: string }>(
+      `/api/expenses/${id}/permanent?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
+
   async restore(id: string): Promise<ExpenseDetailResponse> {
     const response = await apiRequest<ExpenseDetailResponse>(`/api/expenses/${id}/restore`, {
       method: 'POST',

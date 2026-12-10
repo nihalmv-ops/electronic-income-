@@ -115,4 +115,15 @@ export const incomeService = {
     }
     return response.blob();
   },
+
+  async deletePermanent(
+    id: string,
+    force = false
+  ): Promise<{ id: string; paymentId: string; receiptNumber: string }> {
+    const response = await apiRequest<{ id: string; paymentId: string; receiptNumber: string }>(
+      `/api/income/${id}/permanent?force=${force ? 'true' : 'false'}`,
+      { method: 'DELETE' }
+    );
+    return response.data;
+  },
 };

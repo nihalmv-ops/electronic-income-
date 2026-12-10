@@ -98,7 +98,8 @@ export const assignWorkEmployeesController = asyncHandler(async (req: Request, r
 });
 
 export const deleteWorkController = asyncHandler(async (req: Request, res: Response) => {
-  const result = await deleteWork(req.params.id);
+  const force = req.query.force === 'true' || req.query.force === '1';
+  const result = await deleteWork(req.params.id, force);
 
   res.status(200).json({
     success: true,

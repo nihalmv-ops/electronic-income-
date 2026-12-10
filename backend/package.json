@@ -17,6 +17,7 @@
     "verify:phase6": "tsx src/scripts/verifyPhase6.ts",
     "verify:phase7": "tsx src/scripts/verifyPhase7.ts",
     "verify:phase8": "tsx src/scripts/verifyPhase8.ts",
+    "verify:delete": "tsx src/scripts/verifyDeleteOptions.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts"
   },
   "dependencies": {

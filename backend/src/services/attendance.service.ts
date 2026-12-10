@@ -1,5 +1,5 @@
 import mongoose, { Types } from 'mongoose';
-import { Attendance, Employee, type AttendanceStatus } from '../models';
+import { Attendance, Employee, SalaryRecord, type AttendanceStatus } from '../models';
 import { AppError } from '../utils/AppError';
 import { roundCurrency } from '../utils/money';
 import type {
@@ -504,5 +504,33 @@ export async function getAttendanceReports(query: AttendanceReportQuery) {
     summary,
     employeeBreakdown,
     dailyBreakdown: Array.from(dailySummaryMap.values()),
+  };
+}
+
+export async function deleteAttendance(attendanceId: string, force = false) {
+  const attendance = await Attendance.findById(attendanceId).lean();
+  if (!attendance) {
+    throw new AppError('Attendance record not found', 404);
+  }
+
+  const salaryMonth = formatUtcDateKey(attendance.date).slice(0, 7);
+  const generatedRecord = await SalaryRecord.findOne({
+    employeeId: attendance.employeeId,
+    salaryMonth,
+  })
+    .select('salaryId')
+    .lean();
+
+  if (!force && generatedRecord) {
+    throw new AppError(
+      `Monthly payroll ${generatedRecord.salaryId} is already generated for ${salaryMonth}. Confirm Force Delete to remove this attendance entry.`,
+      409
+    );
+  }
+
+  await Attendance.deleteOne({ _id: attendance._id });
+  return {
+    id: attendanceId,
+    date: formatUtcDateKey(attendance.date),
   };
 }

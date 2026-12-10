@@ -13,6 +13,7 @@ import {
   UserCheck,
   Wrench,
 } from 'lucide-react';
+import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { AssignEmployeesModal } from '../components/works/AssignEmployeesModal';
 import { WorkFormModal } from '../components/works/WorkFormModal';
 import { WorkStatusModal } from '../components/works/WorkStatusModal';
@@ -67,6 +68,7 @@ export function WorksPage() {
   const [editingWork, setEditingWork] = useState<WorkRecord | null>(null);
   const [assignTarget, setAssignTarget] = useState<WorkRecord | null>(null);
   const [statusTarget, setStatusTarget] = useState<WorkRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<WorkRecord | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -134,19 +136,8 @@ export function WorksPage() {
     void fetchWorks();
   }, [fetchWorks]);
 
-  async function handleDeleteWork(work: WorkRecord) {
-    if (!window.confirm(`Delete repair work ${work.workNumber} (${work.title})?`)) {
-      return;
-    }
-    try {
-      await workService.delete(work._id);
-      setBannerMessage(`Repair work ${work.workNumber} deleted.`);
-      void fetchWorks();
-    } catch (error) {
-      setErrorMessage(
-        error instanceof ApiClientError ? error.message : 'Unable to delete repair work.'
-      );
-    }
+  function handleDeleteWork(work: WorkRecord) {
+    setDeleteTarget(work);
   }
 
   function resetFilters() {
@@ -552,16 +543,14 @@ export function WorksPage() {
                           >
                             <Edit3 className="h-4 w-4" />
                           </button>
-                          {work.paidAmount === 0 && (
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteWork(work)}
-                              title="Delete Work"
-                              className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWork(work)}
+                            title="Delete Work"
+                            className="rounded-lg border border-zinc-700 p-1.5 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -625,6 +614,14 @@ export function WorksPage() {
                       className="flex-1 rounded-lg border border-zinc-700 py-1.5 text-xs font-semibold text-emerald-400"
                     >
                       Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWork(work)}
+                      className="rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
+                      title="Delete Work"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
@@ -728,6 +725,23 @@ export function WorksPage() {
             `Updated ${updated.workNumber} status to ${formatEnumLabel(updated.status)}.`
           );
           void fetchWorks();
+        }}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget ? `Delete ${deleteTarget.workNumber}` : 'Delete Repair Work'}
+        description={
+          deleteTarget
+            ? `Delete repair work ${deleteTarget.workNumber} (${deleteTarget.title})?`
+            : ''
+        }
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async (force) => {
+          if (!deleteTarget) return;
+          await workService.delete(deleteTarget._id, force);
+          setBannerMessage(`Repair work ${deleteTarget.workNumber} permanently deleted.`);
+          await fetchWorks();
         }}
       />
     </div>

@@ -1,5 +1,6 @@
 import mongoose, { Types } from 'mongoose';
-import { Customer, Employee, Income, Work, type IWorkEmployeeAssignment } from '../models';
+import { runWithOptionalTransaction } from '../config/database';
+import { Customer, Employee, Expense, Income, Work, type IWorkEmployeeAssignment } from '../models';
 import { AppError } from '../utils/AppError';
 import { roundCurrency } from '../utils/money';
 import type {
@@ -413,20 +414,42 @@ export async function assignWorkEmployees(id: string, input: AssignWorkEmployees
   return getWorkById(work._id.toString());
 }
 
-export async function deleteWork(id: string) {
+export async function deleteWork(id: string, force = false) {
   const work = await Work.findById(id);
   if (!work) {
     throw new AppError('Repair work not found', 404);
   }
 
-  const hasLinkedPayments = await Income.exists({ workId: work._id });
-  if (work.paidAmount > 0 || hasLinkedPayments) {
+  const [paymentCount, linkedExpenseCount] = await Promise.all([
+    Income.countDocuments({ workId: work._id }),
+    Expense.countDocuments({ workId: work._id }),
+  ]);
+
+  if (!force && (work.paidAmount > 0 || paymentCount > 0 || linkedExpenseCount > 0)) {
     throw new AppError(
-      'Cannot delete a repair work with recorded customer payments. Cancel the work instead to protect financial records.',
+      `Repair work ${work.workNumber} has ${paymentCount} customer payment(s) and ${linkedExpenseCount} linked expense(s). Confirm Force Delete to permanently delete this work & its linked customer payments (linked expenses will remain as unlinked business expenses).`,
       409
     );
   }
 
-  await Work.deleteOne({ _id: work._id });
-  return { id: work._id.toString(), workNumber: work.workNumber };
+  await runWithOptionalTransaction(async (session) => {
+    if (paymentCount > 0) {
+      await Income.deleteMany({ workId: work._id }, { session: session ?? undefined });
+    }
+    if (linkedExpenseCount > 0) {
+      await Expense.updateMany(
+        { workId: work._id },
+        { $unset: { workId: '' } },
+        { session: session ?? undefined }
+      );
+    }
+    await Work.deleteOne({ _id: work._id }, { session: session ?? undefined });
+  });
+
+  return {
+    id: work._id.toString(),
+    workNumber: work.workNumber,
+    deletedPaymentsCount: paymentCount,
+    unlinkedExpensesCount: linkedExpenseCount,
+  };
 }

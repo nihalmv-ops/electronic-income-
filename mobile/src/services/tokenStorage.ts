@@ -1,13 +1,33 @@
+import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 const AUTH_TOKEN_KEY = 'esm_admin_jwt_token';
 const API_URL_KEY = 'esm_backend_base_url';
 
+function extractDevHostIp(): string | null {
+  const rawHost =
+    Constants.expoConfig?.hostUri ||
+    Constants.expoGoConfig?.debuggerHost ||
+    '';
+  if (!rawHost) return null;
+  const host = rawHost.split(':')[0]?.trim();
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.exp.direct')) {
+    return null;
+  }
+  return host;
+}
+
 export function getDefaultApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (envUrl) {
     return envUrl.replace(/\/+$/, '');
+  }
+  if (Platform.OS !== 'web') {
+    const lanHost = extractDevHostIp();
+    if (lanHost) {
+      return `http://${lanHost}:5000`;
+    }
   }
   if (Platform.OS === 'android') {
     return 'http://10.0.2.2:5000';

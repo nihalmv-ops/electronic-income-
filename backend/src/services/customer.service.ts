@@ -29,6 +29,8 @@ export interface CustomerListItem {
   isArchived: boolean;
   archivedAt?: Date;
   totalWorks: number;
+  totalBilled: number;
+  totalPaid: number;
   pendingPayment: number;
   createdAt: Date;
   updatedAt: Date;
@@ -94,6 +96,11 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
       archived: number;
       all: number;
     };
+    totals: {
+      totalBilled: number;
+      totalPaid: number;
+      totalPending: number;
+    };
   };
 }> {
   const matchConditions: Record<string, unknown> = {};
@@ -139,6 +146,16 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
             $group: {
               _id: null,
               totalWorks: { $sum: 1 },
+              totalBilled: {
+                $sum: {
+                  $cond: [{ $ne: ['$status', 'cancelled'] }, '$totalAmount', 0],
+                },
+              },
+              totalPaid: {
+                $sum: {
+                  $cond: [{ $ne: ['$status', 'cancelled'] }, '$paidAmount', 0],
+                },
+              },
               pendingPayment: {
                 $sum: {
                   $cond: [
@@ -162,6 +179,12 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
     {
       $addFields: {
         totalWorks: { $ifNull: [{ $arrayElemAt: ['$workSummary.totalWorks', 0] }, 0] },
+        totalBilled: {
+          $round: [{ $ifNull: [{ $arrayElemAt: ['$workSummary.totalBilled', 0] }, 0] }, 2],
+        },
+        totalPaid: {
+          $round: [{ $ifNull: [{ $arrayElemAt: ['$workSummary.totalPaid', 0] }, 0] }, 2],
+        },
         pendingPayment: {
           $round: [
             { $ifNull: [{ $arrayElemAt: ['$workSummary.pendingPayment', 0] }, 0] },
@@ -189,6 +212,16 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
     $facet: {
       items: [{ $sort: { createdAt: -1 } }, { $skip: skip }, { $limit: query.limit }],
       totalCount: [{ $count: 'count' }],
+      financialTotals: [
+        {
+          $group: {
+            _id: null,
+            totalBilled: { $sum: '$totalBilled' },
+            totalPaid: { $sum: '$totalPaid' },
+            totalPending: { $sum: '$pendingPayment' },
+          },
+        },
+      ],
     },
   });
 
@@ -196,6 +229,7 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
     Customer.aggregate<{
       items: CustomerListItem[];
       totalCount: Array<{ count: number }>;
+      financialTotals: Array<{ totalBilled: number; totalPaid: number; totalPending: number }>;
     }>(pipeline),
     Customer.distinct('location', { location: { $nin: ['', null] } }),
     Customer.countDocuments({ isArchived: false }),
@@ -206,9 +240,12 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
   const items = (facet?.items ?? []).map((item) => ({
     ...item,
     _id: item._id.toString(),
+    totalBilled: roundCurrency(item.totalBilled ?? 0),
+    totalPaid: roundCurrency(item.totalPaid ?? 0),
     pendingPayment: roundCurrency(item.pendingPayment ?? 0),
   }));
   const totalItems = facet?.totalCount[0]?.count ?? 0;
+  const fin = facet?.financialTotals[0];
 
   const locations = rawLocations
     .map((loc) => String(loc).trim())
@@ -224,6 +261,11 @@ export async function listCustomers(query: ListCustomersQuery): Promise<{
         active: activeCount,
         archived: archivedCount,
         all: activeCount + archivedCount,
+      },
+      totals: {
+        totalBilled: roundCurrency(fin?.totalBilled ?? 0),
+        totalPaid: roundCurrency(fin?.totalPaid ?? 0),
+        totalPending: roundCurrency(fin?.totalPending ?? 0),
       },
     },
   };

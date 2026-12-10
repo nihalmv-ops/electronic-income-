@@ -60,7 +60,6 @@ export function QuickWorkModal({
   const [place, setPlace] = useState('');
 
   const [receivedAmount, setReceivedAmount] = useState('');
-  const [hasPendingBalance, setHasPendingBalance] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
 
@@ -85,7 +84,6 @@ export function QuickWorkModal({
     setWorkDate(todayIso);
     setPlace(firstCust?.location || firstCust?.address || '');
     setReceivedAmount('');
-    setHasPendingBalance(false);
     setTotalBillAmount('');
     setPaymentMethod('cash');
     setExpenseAmount('');
@@ -111,15 +109,14 @@ export function QuickWorkModal({
   const liveProfit = useMemo(() => {
     const rec = Math.max(0, Number(receivedAmount || 0) || 0);
     const exp = Math.max(0, Number(expenseAmount || 0) || 0);
-    const bill = hasPendingBalance
-      ? Math.max(rec, Number(totalBillAmount || 0) || 0)
-      : rec;
+    const hasCustomBill = totalBillAmount.trim() !== '';
+    const bill = hasCustomBill ? Math.max(0, Number(totalBillAmount || 0) || 0) : rec;
     const cashProfit = rec - exp;
     const billedProfit = bill - exp;
     const pending = Math.max(0, bill - rec);
     const margin = bill > 0 ? Math.round((billedProfit / bill) * 1000) / 10 : 0;
     return { rec, exp, bill, cashProfit, billedProfit, pending, margin };
-  }, [receivedAmount, expenseAmount, hasPendingBalance, totalBillAmount]);
+  }, [receivedAmount, expenseAmount, totalBillAmount]);
 
   if (!isOpen) return null;
 
@@ -160,18 +157,22 @@ export function QuickWorkModal({
 
     const recAmt = Number(receivedAmount || 0);
     const expAmt = Number(expenseAmount || 0);
-    const billAmt = hasPendingBalance ? Number(totalBillAmount || 0) : recAmt;
+    const billAmt = totalBillAmount.trim() !== '' ? Number(totalBillAmount || 0) : recAmt;
 
     if (!Number.isFinite(recAmt) || recAmt < 0) {
       setErrorMessage('Received money must be 0 or greater.');
+      return;
+    }
+    if (!Number.isFinite(billAmt) || billAmt < 0) {
+      setErrorMessage('Customer total amount must be 0 or greater.');
       return;
     }
     if (!Number.isFinite(expAmt) || expAmt < 0) {
       setErrorMessage('Expense amount must be 0 or greater.');
       return;
     }
-    if (hasPendingBalance && billAmt < recAmt) {
-      setErrorMessage('Total bill cannot be less than money received.');
+    if (billAmt < recAmt) {
+      setErrorMessage('Customer total amount cannot be less than money received.');
       return;
     }
 
@@ -370,24 +371,60 @@ export function QuickWorkModal({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-emerald-400">
                   <Wallet className="h-4 w-4" />
-                  Income (Money Received)
+                  Client Amount &amp; Income
                 </span>
+                {liveProfit.bill > 0 && liveProfit.pending > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setReceivedAmount(String(liveProfit.bill))}
+                    className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/25"
+                  >
+                    Mark Full Paid
+                  </button>
+                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-[11px] font-semibold text-zinc-400">
-                  Received Amount (INR) *
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  required
-                  value={receivedAmount}
-                  onChange={(e) => setReceivedAmount(e.target.value)}
-                  placeholder="0"
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-base font-bold text-emerald-400 focus:border-yellow-400 focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-zinc-400">
+                    Customer Total Amount (INR)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={totalBillAmount}
+                    onChange={(e) => setTotalBillAmount(e.target.value)}
+                    placeholder={receivedAmount || '0'}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-bold text-white focus:border-yellow-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-zinc-400">
+                    Received Money (INR) *
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    required
+                    value={receivedAmount}
+                    onChange={(e) => setReceivedAmount(e.target.value)}
+                    placeholder="0"
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-bold text-emerald-400 focus:border-yellow-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs">
+                <span className="font-semibold text-zinc-400">Pending Amount</span>
+                <span
+                  className={`font-bold ${
+                    liveProfit.pending > 0 ? 'text-yellow-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {formatCurrency(liveProfit.pending)}
+                </span>
               </div>
 
               <div>
@@ -406,37 +443,6 @@ export function QuickWorkModal({
                   <option value="cheque">Cheque</option>
                 </select>
               </div>
-
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={hasPendingBalance}
-                  onChange={(e) => {
-                    setHasPendingBalance(e.target.checked);
-                    if (e.target.checked && !totalBillAmount) {
-                      setTotalBillAmount(receivedAmount);
-                    }
-                  }}
-                  className="accent-yellow-400"
-                />
-                Client still owes balance (Partial payment)
-              </label>
-
-              {hasPendingBalance && (
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-zinc-400">
-                    Total Bill Amount (INR)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={totalBillAmount}
-                    onChange={(e) => setTotalBillAmount(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-semibold text-yellow-400 focus:border-yellow-400 focus:outline-none"
-                  />
-                </div>
-              )}
             </div>
 
             {/* Expense Box */}
@@ -508,17 +514,21 @@ export function QuickWorkModal({
 
           {/* LIVE TOTAL PROFIT SUMMARY */}
           <div className="rounded-xl border border-yellow-400/40 bg-black p-4">
-            <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
+            <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 sm:text-left">
+              <div>
+                <p className="text-[11px] uppercase text-zinc-400">Customer Total</p>
+                <p className="mt-0.5 text-base font-bold text-white">
+                  {formatCurrency(liveProfit.bill)}
+                </p>
+                <p className="text-[10px] text-amber-300">
+                  Pending: {formatCurrency(liveProfit.pending)}
+                </p>
+              </div>
               <div>
                 <p className="text-[11px] uppercase text-zinc-400">Income Received</p>
                 <p className="mt-0.5 text-base font-bold text-emerald-400">
                   {formatCurrency(liveProfit.rec)}
                 </p>
-                {liveProfit.pending > 0 && (
-                  <p className="text-[10px] text-amber-300">
-                    Pending: {formatCurrency(liveProfit.pending)}
-                  </p>
-                )}
               </div>
               <div>
                 <p className="text-[11px] uppercase text-zinc-400">Total Expense</p>
@@ -534,12 +544,17 @@ export function QuickWorkModal({
                   </p>
                 </div>
                 <p
-                  className={`mt-0.5 text-xl font-extrabold ${
+                  className={`mt-0.5 text-lg font-extrabold ${
                     liveProfit.cashProfit >= 0 ? 'text-yellow-400' : 'text-rose-400'
                   }`}
                 >
                   {formatCurrency(liveProfit.cashProfit)}
                 </p>
+                {liveProfit.pending > 0 && (
+                  <p className="text-[10px] text-zinc-400">
+                    After Pending: {formatCurrency(liveProfit.billedProfit)}
+                  </p>
+                )}
               </div>
             </div>
           </div>

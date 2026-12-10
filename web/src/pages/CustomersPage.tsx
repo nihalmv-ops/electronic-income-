@@ -14,6 +14,7 @@ import {
   Search,
   Trash2,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { ArchiveCustomerModal } from '../components/customers/ArchiveCustomerModal';
@@ -202,6 +203,30 @@ export function CustomersPage() {
         </div>
       )}
 
+      {/* Billing Totals Strip (Total Amount, Paid & Pending Amount) */}
+      {data?.filters.totals && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3">
+            <p className="text-xs text-zinc-400">Customer Total Amount</p>
+            <p className="mt-0.5 text-lg font-bold text-white">
+              {formatCurrency(data.filters.totals.totalBilled)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3">
+            <p className="text-xs text-zinc-400">Total Amount Received</p>
+            <p className="mt-0.5 text-lg font-bold text-emerald-400">
+              {formatCurrency(data.filters.totals.totalPaid)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-yellow-400/30 bg-zinc-900 px-4 py-3">
+            <p className="text-xs text-yellow-400">Total Pending Amount</p>
+            <p className="mt-0.5 text-lg font-extrabold text-yellow-400">
+              {formatCurrency(data.filters.totals.totalPending)}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Search & Filter Controls */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-card">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
@@ -351,7 +376,8 @@ export function CustomersPage() {
                     <th className="px-5 py-3.5">Location</th>
                     <th className="px-5 py-3.5">Reg. Date</th>
                     <th className="px-5 py-3.5 text-center">Works</th>
-                    <th className="px-5 py-3.5 text-right">Pending Payment</th>
+                    <th className="px-5 py-3.5 text-right">Total Amount</th>
+                    <th className="px-5 py-3.5 text-right">Pending Amount</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -388,10 +414,18 @@ export function CustomersPage() {
                       <td className="whitespace-nowrap px-5 py-3.5 text-center font-semibold text-white">
                         {customer.totalWorks}
                       </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        <p className="font-semibold text-white">
+                          {formatCurrency(customer.totalBilled ?? 0)}
+                        </p>
+                        <p className="text-[11px] text-emerald-400">
+                          Paid: {formatCurrency(customer.totalPaid ?? 0)}
+                        </p>
+                      </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold">
                         <span
                           className={
-                            customer.pendingPayment > 0 ? 'text-amber-300' : 'text-emerald-400'
+                            customer.pendingPayment > 0 ? 'text-yellow-400' : 'text-emerald-400'
                           }
                         >
                           {formatCurrency(customer.pendingPayment)}
@@ -399,6 +433,15 @@ export function CustomersPage() {
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          {customer.pendingPayment > 0 && (
+                            <Link
+                              to={`/income?customerId=${customer._id}&add=1`}
+                              title="Collect Pending Payment"
+                              className="rounded-lg border border-yellow-400/40 bg-yellow-400/10 p-1.5 text-yellow-400 transition hover:bg-yellow-400/20"
+                            >
+                              <Wallet className="h-4 w-4" />
+                            </Link>
+                          )}
                           <Link
                             to={`/customers/${customer._id}`}
                             title="View customer profile"
@@ -473,13 +516,15 @@ export function CustomersPage() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] text-zinc-500">Pending</p>
+                      <p className="text-[11px] text-zinc-400">
+                        Total: {formatCurrency(customer.totalBilled ?? 0)}
+                      </p>
                       <p
                         className={`text-sm font-bold ${
-                          customer.pendingPayment > 0 ? 'text-amber-300' : 'text-emerald-400'
+                          customer.pendingPayment > 0 ? 'text-yellow-400' : 'text-emerald-400'
                         }`}
                       >
-                        {formatCurrency(customer.pendingPayment)}
+                        Pending: {formatCurrency(customer.pendingPayment)}
                       </p>
                     </div>
                   </div>

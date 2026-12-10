@@ -18,6 +18,8 @@ export interface CustomerRecord {
 
 export interface CustomerListItem extends CustomerRecord {
   totalWorks: number;
+  totalBilled: number;
+  totalPaid: number;
   pendingPayment: number;
 }
 
@@ -50,6 +52,11 @@ export interface ListCustomersResponse {
       active: number;
       archived: number;
       all: number;
+    };
+    totals?: {
+      totalBilled: number;
+      totalPaid: number;
+      totalPending: number;
     };
   };
 }

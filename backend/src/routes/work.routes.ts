@@ -7,6 +7,7 @@ import {
   getWorkHistoryController,
   getWorkProfitController,
   listWorksController,
+  quickCompleteWorkController,
   updateWorkController,
   updateWorkStatusController,
 } from '../controllers/work.controller';
@@ -16,6 +17,7 @@ import {
   assignWorkEmployeesSchema,
   createWorkSchema,
   listWorksQuerySchema,
+  quickCompleteWorkSchema,
   updateWorkSchema,
   updateWorkStatusSchema,
   workIdParamSchema,
@@ -26,6 +28,11 @@ export const workRouter = Router();
 workRouter.use(requireAdminAuth);
 
 workRouter.post('/', validateRequest({ body: createWorkSchema }), createWorkController);
+workRouter.post(
+  '/quick-complete',
+  validateRequest({ body: quickCompleteWorkSchema }),
+  quickCompleteWorkController
+);
 workRouter.get('/', validateRequest({ query: listWorksQuerySchema }), listWorksController);
 workRouter.get('/:id', validateRequest({ params: workIdParamSchema }), getWorkByIdController);
 workRouter.get('/:id/history', validateRequest({ params: workIdParamSchema }), getWorkHistoryController);

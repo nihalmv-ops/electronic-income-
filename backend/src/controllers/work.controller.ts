@@ -1,4 +1,12 @@
 import type { Request, Response } from 'express';
+import type {
+  AssignWorkEmployeesInput,
+  CreateWorkInput,
+  ListWorksQuery,
+  QuickCompleteWorkInput,
+  UpdateWorkInput,
+  UpdateWorkStatusInput,
+} from '../validations/work.validation';
 import {
   assignWorkEmployees,
   createWork,
@@ -6,19 +14,13 @@ import {
   getWorkById,
   getWorkProfitDetails,
   listWorks,
+  quickCompleteWork,
   updateWork,
   updateWorkStatus,
 } from '../services/work.service';
 import type { AuthenticatedRequest } from '../types/api.types';
 import { AppError } from '../utils/AppError';
 import { asyncHandler } from '../utils/asyncHandler';
-import type {
-  AssignWorkEmployeesInput,
-  CreateWorkInput,
-  ListWorksQuery,
-  UpdateWorkInput,
-  UpdateWorkStatusInput,
-} from '../validations/work.validation';
 
 export const createWorkController = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
@@ -117,3 +119,20 @@ export const deleteWorkController = asyncHandler(async (req: Request, res: Respo
     data: result,
   });
 });
+
+export const quickCompleteWorkController = asyncHandler(
+  async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.admin) {
+      throw new AppError('Authentication required', 401);
+    }
+
+    const payload = req.body as QuickCompleteWorkInput;
+    const result = await quickCompleteWork(payload, req.admin.id);
+
+    res.status(201).json({
+      success: true,
+      message: `Job ${result.work.workNumber} recorded with income, expenses & profit calculation`,
+      data: result,
+    });
+  }
+);

@@ -14,10 +14,12 @@ import {
   UserCheck,
   Wallet,
   Wrench,
+  Zap,
 } from 'lucide-react';
 import { DeleteConfirmModal } from '../components/common/DeleteConfirmModal';
 import { ReceiptPreviewModal } from '../components/income/ReceiptPreviewModal';
 import { AssignEmployeesModal } from '../components/works/AssignEmployeesModal';
+import { QuickWorkModal } from '../components/works/QuickWorkModal';
 import { WorkFormModal } from '../components/works/WorkFormModal';
 import { WorkSettlementModal } from '../components/works/WorkSettlementModal';
 import { WorkStatusModal } from '../components/works/WorkStatusModal';
@@ -73,6 +75,7 @@ export function WorksPage() {
   const [assignTarget, setAssignTarget] = useState<WorkRecord | null>(null);
   const [statusTarget, setStatusTarget] = useState<WorkRecord | null>(null);
   const [settleTarget, setSettleTarget] = useState<WorkRecord | null>(null);
+  const [isQuickOpen, setIsQuickOpen] = useState(false);
   const [receiptIncomeId, setReceiptIncomeId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WorkRecord | null>(null);
 
@@ -188,18 +191,28 @@ export function WorksPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setFormMode('create');
-            setEditingWork(null);
-            setIsFormOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 shadow-sm hover:bg-yellow-300"
-        >
-          <Plus className="h-4 w-4" />
-          New Repair Work
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsQuickOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold text-zinc-950 shadow-sm hover:bg-yellow-300"
+          >
+            <Zap className="h-4 w-4" />
+            Quick Job + Income/Expense
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFormMode('create');
+              setEditingWork(null);
+              setIsFormOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:border-yellow-400/50 hover:text-yellow-400"
+          >
+            <Plus className="h-4 w-4" />
+            Full Repair Work
+          </button>
+        </div>
       </div>
 
       {/* Summary Status Chips */}
@@ -510,6 +523,9 @@ export function WorksPage() {
                         </Link>
                         <p className="text-xs text-zinc-400">
                           {work.customerId?.name ?? 'Unknown'} ({work.customerId?.customerId})
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Place: {work.locationAddress}
                         </p>
                       </td>
                       <td className="px-5 py-3.5 text-xs text-zinc-300">
@@ -846,6 +862,22 @@ export function WorksPage() {
             setReceiptIncomeId(createdIncomeId);
           }
           void fetchWorks();
+        }}
+      />
+
+      <QuickWorkModal
+        isOpen={isQuickOpen}
+        customers={customers}
+        onClose={() => setIsQuickOpen(false)}
+        onSaved={(_savedWork, msg) => {
+          setBannerMessage(msg);
+          void Promise.all([
+            fetchWorks(),
+            customerService
+              .list({ status: 'active', limit: 100 })
+              .then((cRes) => setCustomers(cRes.items))
+              .catch(() => undefined),
+          ]);
         }}
       />
 

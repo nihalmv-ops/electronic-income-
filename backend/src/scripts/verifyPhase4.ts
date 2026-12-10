@@ -360,6 +360,49 @@ async function runPhase4Verification(): Promise<void> {
     });
     assert.equal(deleteUnpaidRes.status, 200);
 
+    // Quick Client Work completion (client, work, date, place, received money, expense -> total profit)
+    const quickRes = await fetch(`${apiBase}/works/quick-complete`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        newCustomer: { name: 'Quick Walkin Client', phone: '9876540009' },
+        title: 'Main Switchboard Fault',
+        place: 'Edappally Toll, Kochi',
+        workDate: '2026-12-10T12:00:00.000Z',
+        receivedAmount: 2500,
+        expenseAmount: 700,
+        expenseCategory: 'electrical_materials',
+        expenseDescription: 'MCB & wire',
+        paymentMethod: 'upi',
+        expensePaymentMethod: 'cash',
+      }),
+    });
+    assert.equal(quickRes.status, 201);
+    const quickBody = (await quickRes.json()) as {
+      data: {
+        work: {
+          status: string;
+          paidAmount: number;
+          totalAmount: number;
+          profitSummary: {
+            billedProfit: number;
+            realizedProfit: number;
+            reconciledDirectCost: number;
+          };
+        };
+        income: { amount: number };
+        expense: { amount: number };
+      };
+    };
+    assert.equal(quickBody.data.work.status, 'completed');
+    assert.equal(quickBody.data.work.totalAmount, 2500);
+    assert.equal(quickBody.data.work.paidAmount, 2500);
+    assert.equal(quickBody.data.income.amount, 2500);
+    assert.equal(quickBody.data.expense.amount, 700);
+    assert.equal(quickBody.data.work.profitSummary.reconciledDirectCost, 700);
+    assert.equal(quickBody.data.work.profitSummary.billedProfit, 1800);
+    assert.equal(quickBody.data.work.profitSummary.realizedProfit, 1800);
+
     console.log(
       '[Verify Phase 4] Work CRUD, materials, financial guards, status/dates, employee assignments & history, and filters passed!'
     );

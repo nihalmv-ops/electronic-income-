@@ -138,8 +138,66 @@ export const listWorksQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+export const quickCompleteWorkSchema = z
+  .object({
+    customerId: objectIdSchema.optional(),
+    newCustomer: z
+      .object({
+        name: z.string().trim().min(2, 'Client name must be at least 2 characters').max(120),
+        phone: z
+          .string()
+          .trim()
+          .regex(/^[0-9+\-\s()]{7,20}$/, 'Please provide a valid client phone number'),
+      })
+      .optional(),
+    title: z
+      .string()
+      .trim()
+      .min(2, 'Work title is required (min 2 characters)')
+      .max(160),
+    place: z
+      .string()
+      .trim()
+      .min(2, 'Place / location is required (min 2 characters)')
+      .max(300),
+    workDate: optionalDateSchema,
+    receivedAmount: z.coerce.number().finite().min(0, 'Received amount cannot be negative'),
+    totalBillAmount: z.coerce.number().finite().min(0, 'Total bill cannot be negative').optional(),
+    paymentMethod: z.enum(['cash', 'upi', 'bank_transfer', 'card', 'cheque']).default('cash'),
+    transactionReference: z.string().trim().max(100).optional(),
+    expenseAmount: z.coerce
+      .number()
+      .finite()
+      .min(0, 'Expense amount cannot be negative')
+      .default(0),
+    expenseCategory: z.string().trim().default('other_expenses'),
+    expenseDescription: z.string().trim().max(240).optional(),
+    expensePaymentMethod: z.enum(['cash', 'upi', 'bank_transfer', 'card', 'cheque']).default('cash'),
+    notes: z.string().trim().max(1000).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.customerId && !data.newCustomer) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Select an existing client or enter a new client name and phone',
+        path: ['customerId'],
+      });
+    }
+    if (
+      data.totalBillAmount !== undefined &&
+      data.totalBillAmount < data.receivedAmount
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Total bill cannot be less than money received',
+        path: ['totalBillAmount'],
+      });
+    }
+  });
+
 export type CreateWorkInput = z.infer<typeof createWorkSchema>;
 export type UpdateWorkInput = z.infer<typeof updateWorkSchema>;
 export type UpdateWorkStatusInput = z.infer<typeof updateWorkStatusSchema>;
 export type AssignWorkEmployeesInput = z.infer<typeof assignWorkEmployeesSchema>;
 export type ListWorksQuery = z.infer<typeof listWorksQuerySchema>;
+export type QuickCompleteWorkInput = z.infer<typeof quickCompleteWorkSchema>;

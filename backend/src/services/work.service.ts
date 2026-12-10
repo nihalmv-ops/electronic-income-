@@ -1,12 +1,23 @@
 import mongoose, { Types } from 'mongoose';
 import { runWithOptionalTransaction } from '../config/database';
-import { Customer, Employee, Expense, Income, Work, type IWorkEmployeeAssignment } from '../models';
+import {
+  Customer,
+  Employee,
+  Expense,
+  ExpenseCategoryModel,
+  Income,
+  Work,
+  ensureDefaultExpenseCategories,
+  normalizePhoneDigits,
+  type IWorkEmployeeAssignment,
+} from '../models';
 import { AppError } from '../utils/AppError';
 import { roundCurrency } from '../utils/money';
 import type {
   AssignWorkEmployeesInput,
   CreateWorkInput,
   ListWorksQuery,
+  QuickCompleteWorkInput,
   UpdateWorkInput,
   UpdateWorkStatusInput,
 } from '../validations/work.validation';
@@ -655,4 +666,195 @@ export async function deleteWork(id: string, force = false) {
     deletedPaymentsCount: paymentCount,
     unlinkedExpensesCount: linkedExpenseCount,
   };
+}
+
+export async function quickCompleteWork(input: QuickCompleteWorkInput, adminId: string) {
+  await ensureDefaultExpenseCategories();
+
+  const adminObjId = new Types.ObjectId(adminId);
+  const receivedAmount = roundCurrency(input.receivedAmount);
+  const totalBillAmount = roundCurrency(
+    input.totalBillAmount !== undefined ? input.totalBillAmount : receivedAmount
+  );
+  const expenseAmount = roundCurrency(input.expenseAmount ?? 0);
+  const effectiveDate = input.workDate ?? new Date();
+
+  let createdCustomerId: Types.ObjectId | null = null;
+  let createdWorkId: Types.ObjectId | null = null;
+  let createdIncomeId: Types.ObjectId | null = null;
+  let createdExpenseId: Types.ObjectId | null = null;
+
+  try {
+    const result = await runWithOptionalTransaction(async (session) => {
+      let customerDoc = null;
+      if (input.customerId) {
+        customerDoc = await Customer.findById(input.customerId).session(session);
+        if (!customerDoc || customerDoc.isArchived) {
+          throw new AppError('Selected customer not found or archived', 404);
+        }
+      } else if (input.newCustomer) {
+        const normalized = normalizePhoneDigits(input.newCustomer.phone);
+        customerDoc = await Customer.findOne({
+          normalizedPhone: normalized,
+          isArchived: { $ne: true },
+        }).session(session);
+
+        if (!customerDoc) {
+          const [createdCust] = await Customer.create(
+            [
+              {
+                name: input.newCustomer.name.trim(),
+                phone: input.newCustomer.phone.trim(),
+                address: input.place.trim(),
+                location: input.place.trim(),
+                registrationDate: effectiveDate,
+                createdBy: adminObjId,
+              },
+            ],
+            { session: session ?? undefined }
+          );
+          customerDoc = createdCust;
+          createdCustomerId = createdCust._id;
+        }
+      }
+
+      if (!customerDoc) {
+        throw new AppError('Customer details could not be resolved', 400);
+      }
+
+      const [createdWork] = await Work.create(
+        [
+          {
+            customerId: customerDoc._id,
+            title: input.title.trim(),
+            description: input.notes?.trim() || input.title.trim(),
+            serviceType: 'other',
+            locationAddress: input.place.trim(),
+            status: 'completed',
+            priority: 'medium',
+            registrationDate: effectiveDate,
+            actualStartDate: effectiveDate,
+            completedDate: effectiveDate,
+            workingDays: 1,
+            materials: [],
+            materialCost: 0,
+            materialCustomerCharge: 0,
+            laborCharge: totalBillAmount,
+            otherCharges: 0,
+            discount: 0,
+            paidAmount: receivedAmount,
+            notes: input.notes?.trim() || undefined,
+            createdBy: adminObjId,
+          },
+        ],
+        { session: session ?? undefined }
+      );
+      createdWorkId = createdWork._id;
+
+      let createdIncome = null;
+      if (receivedAmount > 0) {
+        const [incDoc] = await Income.create(
+          [
+            {
+              customerId: customerDoc._id,
+              workId: createdWork._id,
+              entryType: 'payment',
+              status: 'completed',
+              amount: receivedAmount,
+              signedAmount: receivedAmount,
+              refundedAmount: 0,
+              paymentDate: effectiveDate,
+              paymentMethod: input.paymentMethod,
+              category: 'service_payment',
+              transactionReference: input.transactionReference?.trim() || undefined,
+              workTotalBillSnapshot: createdWork.totalAmount,
+              previousPaymentsSnapshot: 0,
+              remainingBalanceSnapshot: roundCurrency(
+                Math.max(0, createdWork.totalAmount - receivedAmount)
+              ),
+              notes: input.notes?.trim() || `Received for ${createdWork.workNumber}`,
+              recordedBy: adminObjId,
+              auditHistory: [
+                {
+                  action: 'created',
+                  newAmount: receivedAmount,
+                  newMethod: input.paymentMethod,
+                  reason: 'Recorded via Quick Client Work completion',
+                  performedBy: adminObjId,
+                  performedAt: new Date(),
+                },
+              ],
+            },
+          ],
+          { session: session ?? undefined }
+        );
+        createdIncome = incDoc;
+        createdIncomeId = incDoc._id;
+      }
+
+      let createdExpense = null;
+      if (expenseAmount > 0) {
+        const catSlug = input.expenseCategory.trim().toLowerCase() || 'other_expenses';
+        const catDoc = await ExpenseCategoryModel.findOne({ slug: catSlug }).session(session).lean();
+
+        const desc =
+          input.expenseDescription?.trim() || `Expense for ${createdWork.workNumber} (${input.title.trim()})`;
+
+        const [expDoc] = await Expense.create(
+          [
+            {
+              title: desc.slice(0, 240),
+              description: desc,
+              category: catDoc?.slug ?? catSlug,
+              categoryId: catDoc?._id,
+              categoryName: catDoc?.name,
+              amount: expenseAmount,
+              expenseDate: effectiveDate,
+              paymentMethod: input.expensePaymentMethod,
+              vendorName: input.place.trim(),
+              workId: createdWork._id,
+              isSalaryPayment: false,
+              notes: input.notes?.trim() || undefined,
+              recordedBy: adminObjId,
+              auditHistory: [
+                {
+                  action: 'created',
+                  newAmount: expenseAmount,
+                  newCategory: catDoc?.slug ?? catSlug,
+                  reason: 'Logged via Quick Client Work completion',
+                  performedBy: adminObjId,
+                  performedAt: new Date(),
+                },
+              ],
+            },
+          ],
+          { session: session ?? undefined }
+        );
+        createdExpense = expDoc;
+        createdExpenseId = expDoc._id;
+      }
+
+      return {
+        customer: customerDoc,
+        work: createdWork,
+        income: createdIncome,
+        expense: createdExpense,
+      };
+    });
+
+    const details = await getWorkById(result.work._id.toString());
+    return {
+      work: details.work,
+      customer: result.customer.toObject(),
+      income: result.income?.toObject() ?? null,
+      expense: result.expense?.toObject() ?? null,
+    };
+  } catch (error) {
+    // Manual rollback compensation on standalone MongoDB
+    if (createdExpenseId) await Expense.deleteOne({ _id: createdExpenseId }).catch(() => undefined);
+    if (createdIncomeId) await Income.deleteOne({ _id: createdIncomeId }).catch(() => undefined);
+    if (createdWorkId) await Work.deleteOne({ _id: createdWorkId }).catch(() => undefined);
+    if (createdCustomerId) await Customer.deleteOne({ _id: createdCustomerId }).catch(() => undefined);
+    throw error;
+  }
 }

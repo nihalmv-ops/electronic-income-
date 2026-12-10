@@ -112,4 +112,32 @@ export const workService = {
     );
     return response.data;
   },
+
+  async quickComplete(payload: {
+    customerId?: string;
+    newCustomer?: { name: string; phone: string };
+    title: string;
+    place: string;
+    workDate?: string;
+    receivedAmount: number;
+    totalBillAmount?: number;
+    paymentMethod: 'cash' | 'upi' | 'bank_transfer' | 'card' | 'cheque';
+    transactionReference?: string;
+    expenseAmount: number;
+    expenseCategory: string;
+    expenseDescription?: string;
+    expensePaymentMethod: 'cash' | 'upi' | 'bank_transfer' | 'card' | 'cheque';
+    notes?: string;
+  }) {
+    const response = await apiRequest<{
+      work: WorkDetailResponse['work'];
+      customer: { _id: string; customerId: string; name: string; phone: string };
+      income: { _id: string; receiptNumber: string; amount: number } | null;
+      expense: { _id: string; expenseId: string; amount: number } | null;
+    }>('/api/works/quick-complete', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return response.data;
+  },
 };

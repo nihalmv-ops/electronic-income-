@@ -32,11 +32,14 @@ async function runPhase2Verification(): Promise<void> {
   const baseUrl = `http://127.0.0.1:${address.port}/api/v1`;
 
   try {
-    // 0. Admin Signup flow (first signup allowed, subsequent blocked for single-admin policy)
+    // 0. Admin Signup flow (multiple users can register and share the same workspace; duplicate email blocked)
     const preStatusRes = await fetch(`${baseUrl}/auth/signup-status`);
     assert.equal(preStatusRes.status, 200);
-    const preStatus = (await preStatusRes.json()) as { data: { adminExists: boolean } };
+    const preStatus = (await preStatusRes.json()) as {
+      data: { adminExists: boolean; allowSignup: boolean };
+    };
     assert.equal(preStatus.data.adminExists, false);
+    assert.equal(preStatus.data.allowSignup, true);
 
     const signupRes = await fetch(`${baseUrl}/auth/signup`, {
       method: 'POST',
@@ -52,19 +55,33 @@ async function runPhase2Verification(): Promise<void> {
 
     const postStatusRes = await fetch(`${baseUrl}/auth/signup-status`);
     assert.equal(postStatusRes.status, 200);
-    const postStatus = (await postStatusRes.json()) as { data: { adminExists: boolean } };
+    const postStatus = (await postStatusRes.json()) as {
+      data: { adminExists: boolean; allowSignup: boolean };
+    };
     assert.equal(postStatus.data.adminExists, true);
+    assert.equal(postStatus.data.allowSignup, true);
 
-    const dupSignupRes = await fetch(`${baseUrl}/auth/signup`, {
+    const secondSignupRes = await fetch(`${baseUrl}/auth/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Rogue Second Admin',
+        name: 'Second Team Admin',
         email: 'second@electricalservice.local',
         password: 'AnotherPass#2026',
       }),
     });
-    assert.equal(dupSignupRes.status, 409);
+    assert.equal(secondSignupRes.status, 201);
+
+    const dupEmailSignupRes = await fetch(`${baseUrl}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Duplicate Email Admin',
+        email: 'verify-admin@electricalservice.local',
+        password: 'AnotherPass#2026',
+      }),
+    });
+    assert.equal(dupEmailSignupRes.status, 409);
 
     const admin = await User.findById(signupBody.data.admin.id).orFail();
 

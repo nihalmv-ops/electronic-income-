@@ -6,7 +6,12 @@ async function seedAdmin(): Promise<void> {
   await connectDatabase();
 
   try {
-    const existingAdmin = await User.findOne({ singletonKey: 'PRIMARY_ADMIN' });
+    const existingAdmin = await User.findOne({
+      $or: [
+        { email: env.ADMIN_DEFAULT_EMAIL.toLowerCase().trim() },
+        { singletonKey: 'PRIMARY_ADMIN' },
+      ],
+    });
 
     if (existingAdmin) {
       console.log(`[Seed] Admin account already exists: ${existingAdmin.email}`);

@@ -102,16 +102,16 @@ export default function LoginScreen() {
               onPress={handleLogin}
             />
 
-            {!adminExists ? (
-              <View style={styles.signupPrompt}>
-                <Text style={styles.mutedText}>First time setup? </Text>
-                <Link href="/(auth)/signup" asChild>
-                  <TouchableOpacity>
-                    <Text style={styles.linkText}>Create Admin Account</Text>
-                  </TouchableOpacity>
-                </Link>
-              </View>
-            ) : null}
+            <View style={styles.signupPrompt}>
+              <Text style={styles.mutedText}>
+                {!adminExists ? 'First time setup? ' : 'New user? '}
+              </Text>
+              <Link href="/(auth)/signup" asChild>
+                <TouchableOpacity>
+                  <Text style={styles.linkText}>Create Account (Sign Up)</Text>
+                </TouchableOpacity>
+              </Link>
+            </View>
           </Card>
 
           <TouchableOpacity

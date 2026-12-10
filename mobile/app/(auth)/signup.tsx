@@ -19,7 +19,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { colors } from '../../src/theme/colors';
 
 export default function SignupScreen() {
-  const { signup, adminExists } = useAuth();
+  const { signup } = useAuth();
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -59,15 +59,11 @@ export default function SignupScreen() {
           <Card highlighted style={styles.card}>
             <View style={styles.header}>
               <UserPlus size={20} color={colors.accent} />
-              <Text style={styles.title}>Admin Account Setup</Text>
+              <Text style={styles.title}>Admin Account Sign Up</Text>
             </View>
             <Text style={styles.sub}>
-              Single-business system: only one admin account is allowed.
+              Anyone who signs up gets access to the same shared business database across Web and Android.
             </Text>
-
-            {adminExists ? (
-              <ErrorBanner message="An admin account already exists. Please sign in on the login page." />
-            ) : null}
 
             {error ? <ErrorBanner message={error} /> : null}
 
@@ -75,7 +71,7 @@ export default function SignupScreen() {
               label="Full Name"
               value={name}
               onChangeText={setName}
-              placeholder="Business Owner Name"
+              placeholder="Business Owner / Staff Name"
             />
             <TextInputField
               label="Admin Email"
@@ -101,10 +97,9 @@ export default function SignupScreen() {
             />
 
             <Button
-              title="Create Admin & Enter"
+              title="Create Account & Enter"
               loading={loading}
               onPress={handleSignup}
-              disabled={adminExists}
             />
 
             <View style={styles.backRow}>

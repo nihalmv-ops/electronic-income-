@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -6,21 +6,16 @@ import {
   EyeOff,
   Lock,
   Mail,
-  ShieldAlert,
   ShieldCheck,
   User,
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../services/apiClient';
-import { authService } from '../services/authService';
 
 export function SignupPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
-
-  const [isCheckingStatus, setIsCheckingStatus] = useState(true);
-  const [adminExists, setAdminExists] = useState(false);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -30,24 +25,6 @@ export function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    authService
-      .getSignupStatus()
-      .then((res) => {
-        if (active) setAdminExists(res.adminExists);
-      })
-      .catch(() => {
-        // Leave form usable; server still enforces single-admin rule on submit
-      })
-      .finally(() => {
-        if (active) setIsCheckingStatus(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,9 +58,6 @@ export function SignupPage() {
     } catch (error) {
       if (error instanceof ApiClientError) {
         setErrorMessage(error.message);
-        if (error.status === 409) {
-          setAdminExists(true);
-        }
       } else {
         setErrorMessage('Unable to reach the server. Please verify the backend is running.');
       }
@@ -116,14 +90,14 @@ export function SignupPage() {
           </p>
         </div>
 
-        <div className="space-y-4 border-t border-zinc-800 pt-8">
+            <div className="space-y-4 border-t border-zinc-800 pt-8">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />
             <div>
-              <p className="text-sm font-semibold text-white">Single-Business Security Policy</p>
+              <p className="text-sm font-semibold text-white">Shared Business Database</p>
               <p className="text-xs text-zinc-400">
-                Only one primary administrator account is allowed per database to keep financial
-                and payroll records locked down.
+                Anyone who signs up and logs in can manage the same shared customers, works,
+                income, expenses, employees, and financial reports.
               </p>
             </div>
           </div>
@@ -147,45 +121,10 @@ export function SignupPage() {
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight text-white">Admin Sign Up</h2>
               <p className="mt-1.5 text-sm text-zinc-400">
-                Create your primary administrator account for the dashboard.
+                Create an account to access the shared business dashboard.
               </p>
             </div>
 
-            {isCheckingStatus ? (
-              <div className="py-8 text-center text-sm text-zinc-400">
-                Checking administrator setup status...
-              </div>
-            ) : adminExists ? (
-              <div className="space-y-5">
-                <div className="flex items-start gap-3 rounded-xl border border-yellow-400/35 bg-yellow-400/10 p-4 text-sm text-yellow-200">
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />
-                  <div>
-                    <p className="font-semibold text-yellow-400">
-                      Admin Account Already Registered
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                      This single-business workspace already has a registered administrator. Please
-                      sign in with your existing credentials or use password recovery.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <Link
-                    to="/login"
-                    className="flex flex-1 items-center justify-center rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-yellow-300"
-                  >
-                    Go to Admin Sign In
-                  </Link>
-                  <Link
-                    to="/forgot-password"
-                    className="flex flex-1 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:border-yellow-400/40 hover:text-yellow-400"
-                  >
-                    Forgot Password
-                  </Link>
-                </div>
-              </div>
-            ) : (
               <>
                 {errorMessage && (
                   <div
@@ -341,7 +280,6 @@ export function SignupPage() {
                   </Link>
                 </p>
               </>
-            )}
           </div>
         </div>
       </div>

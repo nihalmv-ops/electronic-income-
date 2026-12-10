@@ -7,7 +7,7 @@ export interface IUser {
   email: string;
   passwordHash: string;
   role: 'admin';
-  singletonKey: 'PRIMARY_ADMIN';
+  singletonKey?: string;
   isActive: boolean;
   tokenVersion: number;
   resetPasswordTokenHash?: string;
@@ -55,10 +55,6 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
     },
     singletonKey: {
       type: String,
-      enum: ['PRIMARY_ADMIN'],
-      default: 'PRIMARY_ADMIN',
-      unique: true,
-      immutable: true,
     },
     isActive: {
       type: Boolean,

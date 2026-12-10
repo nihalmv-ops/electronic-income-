@@ -75,27 +75,34 @@ function hashResetToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
-export async function getSignupStatus(): Promise<{ adminExists: boolean }> {
+export async function getSignupStatus(): Promise<{
+  adminExists: boolean;
+  allowSignup: boolean;
+}> {
   const existing = await User.exists({});
-  return { adminExists: Boolean(existing) };
+  return { adminExists: Boolean(existing), allowSignup: true };
 }
 
 export async function signupAdmin(input: SignupInput): Promise<{
   token: string;
   admin: PublicAdminProfile;
 }> {
-  const existing = await User.exists({});
-  if (existing) {
+  const normalizedEmail = input.email.toLowerCase().trim();
+  const existingByEmail = await User.exists({ email: normalizedEmail });
+  if (existingByEmail) {
     throw new AppError(
-      'An administrator account is already registered. Only one admin account is allowed.',
+      'An account with this email is already registered. Please sign in instead.',
       409
     );
   }
 
+  // Ensure legacy single-admin unique index is removed from existing MongoDB deployments
+  await User.collection.dropIndex('singletonKey_1').catch(() => undefined);
+
   try {
     const adminUser = await User.create({
       name: input.name.trim(),
-      email: input.email.toLowerCase().trim(),
+      email: normalizedEmail,
       passwordHash: input.password,
       role: 'admin',
       isActive: true,
@@ -115,7 +122,7 @@ export async function signupAdmin(input: SignupInput): Promise<{
       (error as { code?: number }).code === 11000
     ) {
       throw new AppError(
-        'An administrator account is already registered. Only one admin account is allowed.',
+        'An account with this email is already registered. Please sign in instead.',
         409
       );
     }

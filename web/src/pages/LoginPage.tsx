@@ -93,9 +93,10 @@ export function LoginPage() {
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />
             <div>
-              <p className="text-sm font-semibold text-white">Single-Admin Protected Access</p>
+              <p className="text-sm font-semibold text-white">Shared Business Console Access</p>
               <p className="text-xs text-zinc-400">
-                Encrypted password verification and HttpOnly JWT session security.
+                Any authorized user who signs up or logs in shares the same live customers, works,
+                income, expenses, and payroll data.
               </p>
             </div>
           </div>
@@ -215,27 +216,15 @@ export function LoginPage() {
             </form>
 
             <div className="mt-5 border-t border-zinc-800 pt-4 text-center text-xs text-zinc-400">
-              {adminExists === false ? (
-                <span>
-                  No admin account registered yet.{' '}
-                  <Link
-                    to="/signup"
-                    className="font-bold text-yellow-400 hover:text-yellow-300 hover:underline"
-                  >
-                    Create Admin Account (Sign Up)
-                  </Link>
-                </span>
-              ) : (
-                <span>
-                  First-time setup?{' '}
-                  <Link
-                    to="/signup"
-                    className="font-semibold text-yellow-400 hover:text-yellow-300 hover:underline"
-                  >
-                    Admin Sign Up
-                  </Link>
-                </span>
-              )}
+              <span>
+                {adminExists === false ? 'No account registered yet? ' : 'New team member? '}
+                <Link
+                  to="/signup"
+                  className="font-bold text-yellow-400 hover:text-yellow-300 hover:underline"
+                >
+                  Create Admin Account (Sign Up)
+                </Link>
+              </span>
             </div>
           </div>
 

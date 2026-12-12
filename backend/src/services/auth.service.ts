@@ -52,7 +52,8 @@ export function getAuthCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: env.isProduction,
-    sameSite: 'lax',
+    // Cross-domain Vercel web <-> Render API requires SameSite=None over HTTPS in production
+    sameSite: env.isProduction ? 'none' : 'lax',
     path: '/',
     maxAge: parseDurationMs(env.JWT_EXPIRES_IN),
   };

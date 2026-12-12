@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import mongoose from 'mongoose';
 import { createApp } from '../app';
-import { env } from '../config/env';
+import { connectDatabase } from '../config/database';
 import { Counter, Customer, Employee, Income, User, Work } from '../models';
 
 async function runPhase4Verification(): Promise<void> {
-  const testDbUri = `${env.MONGODB_URI}_phase4_verify`;
-  await mongoose.connect(testDbUri, { serverSelectionTimeoutMS: 5000 });
+  await connectDatabase('esm_phase4_verify');
   await mongoose.connection.dropDatabase();
 
   const models = [Counter, User, Customer, Employee, Work, Income];

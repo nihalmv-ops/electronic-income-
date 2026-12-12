@@ -64,7 +64,7 @@ export const logoutController = asyncHandler(async (_req: Request, res: Response
   res.clearCookie(env.COOKIE_NAME, {
     httpOnly: true,
     secure: env.isProduction,
-    sameSite: 'lax',
+    sameSite: env.isProduction ? 'none' : 'lax',
     path: '/',
   });
 
@@ -109,7 +109,7 @@ export const resetPasswordController = asyncHandler(async (req: Request, res: Re
   res.clearCookie(env.COOKIE_NAME, {
     httpOnly: true,
     secure: env.isProduction,
-    sameSite: 'lax',
+    sameSite: env.isProduction ? 'none' : 'lax',
     path: '/',
   });
 

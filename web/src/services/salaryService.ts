@@ -8,9 +8,7 @@ import type {
   SalaryReportsResponse,
   SalaryRulesConfig,
 } from '../types/payroll.types';
-import { apiRequest } from './apiClient';
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+import { apiRequest, buildApiUrl, getAuthHeaders } from './apiClient';
 
 export const salaryService = {
   async calculate(payload: {
@@ -159,9 +157,10 @@ export const salaryService = {
   },
 
   async downloadReceiptPdf(paymentId: string, fileName?: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/api/salaries/payments/${paymentId}/receipt/pdf`, {
+    const res = await fetch(buildApiUrl(`/api/salaries/payments/${paymentId}/receipt/pdf`), {
       method: 'GET',
       credentials: 'include',
+      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {

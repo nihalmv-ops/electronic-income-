@@ -53,15 +53,15 @@ function resolveDefaultDbName(uri: string): string | undefined {
   }
 }
 
-export async function connectDatabase(): Promise<typeof mongoose> {
+export async function connectDatabase(dbNameOverride?: string): Promise<typeof mongoose> {
   registerConnectionListeners();
   ensureSrvDnsServers(env.MONGODB_URI);
   mongoose.set('strictQuery', true);
 
-  const defaultDbName = resolveDefaultDbName(env.MONGODB_URI);
+  const targetDbName = dbNameOverride || resolveDefaultDbName(env.MONGODB_URI);
 
   return mongoose.connect(env.MONGODB_URI, {
-    ...(defaultDbName ? { dbName: defaultDbName } : {}),
+    ...(targetDbName ? { dbName: targetDbName } : {}),
     serverSelectionTimeoutMS: 10000,
     autoIndex: !env.isProduction,
   });

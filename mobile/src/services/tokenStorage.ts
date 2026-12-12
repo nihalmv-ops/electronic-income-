@@ -18,21 +18,42 @@ function extractDevHostIp(): string | null {
   return host;
 }
 
+export function normalizeBaseUrl(url: string): string {
+  return url.trim().replace(/\/+$/, '');
+}
+
+export function joinApiUrl(baseUrl: string, endpoint: string): string {
+  const cleanBase = normalizeBaseUrl(baseUrl);
+  const cleanPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  // Support EXPO_PUBLIC_API_URL=https://domain.onrender.com/api cleanly alongside /api/... endpoints
+  const rootBase = cleanPath.startsWith('/api')
+    ? cleanBase.replace(/\/api$/i, '')
+    : cleanBase;
+  return `${rootBase}${cleanPath}`;
+}
+
 export function getDefaultApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (envUrl) {
-    return envUrl.replace(/\/+$/, '');
+    return normalizeBaseUrl(envUrl);
   }
+
+  // Never fall back to localhost or LAN IPs in production builds
+  const isDevRuntime = typeof __DEV__ !== 'undefined' && __DEV__;
+  if (!isDevRuntime) {
+    return '';
+  }
+
   if (Platform.OS !== 'web') {
     const lanHost = extractDevHostIp();
     if (lanHost) {
-      return `http://${lanHost}:5000`;
+      return `http://${lanHost}:5000/api`;
     }
   }
   if (Platform.OS === 'android') {
-    return 'http://10.0.2.2:5000';
+    return 'http://10.0.2.2:5000/api';
   }
-  return 'http://localhost:5000';
+  return 'http://localhost:5000/api';
 }
 
 let inMemoryToken: string | null = null;
@@ -87,12 +108,13 @@ export const tokenStorage = {
   async getApiBaseUrl(): Promise<string> {
     if (inMemoryBaseUrl) return inMemoryBaseUrl;
     const stored = await safeGetItem(API_URL_KEY);
-    inMemoryBaseUrl = (stored?.trim() || getDefaultApiBaseUrl()).replace(/\/+$/, '');
+    const fallback = getDefaultApiBaseUrl();
+    inMemoryBaseUrl = stored?.trim() ? normalizeBaseUrl(stored) : fallback;
     return inMemoryBaseUrl;
   },
 
   async setApiBaseUrl(url: string): Promise<string> {
-    const normalized = url.trim().replace(/\/+$/, '');
+    const normalized = normalizeBaseUrl(url);
     if (!normalized) {
       inMemoryBaseUrl = getDefaultApiBaseUrl();
       await safeDeleteItem(API_URL_KEY);

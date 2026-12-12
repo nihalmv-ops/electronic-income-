@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
-import { env } from '../config/env';
+import { connectDatabase } from '../config/database';
 import {
   Attendance,
   Customer,
@@ -13,9 +13,8 @@ import {
 } from '../models';
 
 async function runVerification(): Promise<void> {
-  const testDbUri = `${env.MONGODB_URI}_phase1_verify`;
   console.log('[Verify] Connecting to verification database...');
-  await mongoose.connect(testDbUri, { serverSelectionTimeoutMS: 5000 });
+  await connectDatabase('esm_phase1_verify');
 
   try {
     await mongoose.connection.dropDatabase();
@@ -27,7 +26,7 @@ async function runVerification(): Promise<void> {
     }
     console.log(`[Verify] Synced indexes for all ${models.length} collections.`);
 
-    // 1. User model: password hashing & single-admin constraint
+    // 1. User model: password hashing, multi-admin support & unique email constraint
     const admin = await User.create({
       name: 'Main Admin',
       email: 'admin@electricalservice.local',
@@ -39,10 +38,17 @@ async function runVerification(): Promise<void> {
     assert.ok(admin.createdAt instanceof Date);
     assert.ok(admin.updatedAt instanceof Date);
 
+    const secondAdmin = await User.create({
+      name: 'Second Admin',
+      email: 'second@electricalservice.local',
+      passwordHash: 'AnotherPass#2026',
+    });
+    assert.equal(secondAdmin.role, 'admin');
+
     await assert.rejects(
       User.create({
-        name: 'Second Admin',
-        email: 'second@electricalservice.local',
+        name: 'Duplicate Email Admin',
+        email: 'admin@electricalservice.local',
         passwordHash: 'AnotherPass#2026',
       }),
       /E11000/

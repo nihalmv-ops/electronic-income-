@@ -1,4 +1,5 @@
 import type http from 'http';
+import mongoose from 'mongoose';
 import { createApp } from './app';
 import { connectDatabase, disconnectDatabase } from './config/database';
 import { env } from './config/env';
@@ -10,10 +11,15 @@ let server: http.Server | undefined;
 async function startServer(): Promise<void> {
   await connectDatabase();
 
+  // Safely ensure required database indexes exist (even with autoIndex disabled in production)
+  await Promise.all(
+    mongoose.modelNames().map((modelName) => mongoose.model(modelName).createIndexes())
+  );
+
   const app = createApp();
-  server = app.listen(env.PORT, () => {
+  server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(
-      `[Server] Electrical Service Manager API running on http://localhost:${env.PORT} (${env.NODE_ENV})`
+      `[Server] Electrical Service Manager API listening on 0.0.0.0:${env.PORT} (${env.NODE_ENV})`
     );
   });
 }

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: electrical-service-manager-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: COOKIE_NAME
+        value: esm_access_token
+      - key: BCRYPT_SALT_ROUNDS
+        value: 12
+      - key: CORS_ORIGIN
+        sync: false
+      - key: BUSINESS_NAME
+        value: VoltCare Electrical Services
+      - key: BUSINESS_PHONE
+        value: +91 98765 43210
+      - key: BUSINESS_ADDRESS
+        value: Electrical Repair & Maintenance Center

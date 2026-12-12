@@ -9,10 +9,7 @@ import type {
   WorkExpenseSummaryResponse,
 } from '../types/expense.types';
 import type { PaymentMethod } from '../types/income.types';
-import { ApiClientError, apiRequest } from './apiClient';
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+import { ApiClientError, apiRequest, buildApiUrl, getAuthHeaders } from './apiClient';
 
 export interface SaveExpenseFormInput {
   category: string;
@@ -195,9 +192,10 @@ export const expenseService = {
 
   async fetchReceiptBlob(id: string, download = false): Promise<Blob> {
     const query = download ? '?download=1' : '';
-    const response = await fetch(`${API_BASE_URL}/api/expenses/${id}/receipt${query}`, {
+    const response = await fetch(buildApiUrl(`/api/expenses/${id}/receipt${query}`), {
       method: 'GET',
       credentials: 'include',
+      headers: getAuthHeaders(),
     });
     if (!response.ok) {
       throw new ApiClientError('Failed to retrieve expense receipt', response.status);

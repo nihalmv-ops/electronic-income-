@@ -6,12 +6,12 @@ build/
 .expo/
 .expo-shared/
 
-# Environment variables
+# Environment variables (never commit real secrets)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Logs & OS files
+# Logs, temporary uploads & OS files
 logs/
 uploads/
 *.log

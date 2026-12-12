@@ -7,7 +7,7 @@ import type {
   SignupRequest,
   SignupStatusData,
 } from '../types/auth.types';
-import { apiRequest } from './apiClient';
+import { apiRequest, setWebAuthToken } from './apiClient';
 
 export const authService = {
   async getSignupStatus(): Promise<SignupStatusData> {
@@ -24,6 +24,7 @@ export const authService = {
       body: JSON.stringify(payload),
       skipAuthRedirect: true,
     });
+    setWebAuthToken(response.data.token);
     return response.data.admin;
   },
 
@@ -33,14 +34,19 @@ export const authService = {
       body: JSON.stringify(credentials),
       skipAuthRedirect: true,
     });
+    setWebAuthToken(response.data.token);
     return response.data.admin;
   },
 
   async logout(): Promise<void> {
-    await apiRequest<null>('/api/v1/auth/logout', {
-      method: 'POST',
-      skipAuthRedirect: true,
-    });
+    try {
+      await apiRequest<null>('/api/v1/auth/logout', {
+        method: 'POST',
+        skipAuthRedirect: true,
+      });
+    } finally {
+      setWebAuthToken(null);
+    }
   },
 
   async getCurrentAdmin(): Promise<AdminUser> {

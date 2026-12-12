@@ -1,4 +1,4 @@
-import { tokenStorage } from './tokenStorage';
+import { joinApiUrl, tokenStorage } from './tokenStorage';
 
 export interface ApiSuccessResponse<T> {
   success: true;
@@ -48,6 +48,13 @@ export async function apiRequest<T>(
     options;
 
   const baseUrl = await tokenStorage.getApiBaseUrl();
+  if (!baseUrl) {
+    throw new ApiClientError(
+      'Backend API URL is not configured. Set EXPO_PUBLIC_API_URL or configure the Server URL on the Login screen.',
+      0
+    );
+  }
+  const requestUrl = joinApiUrl(baseUrl, endpoint);
   const token = skipAuthHeader ? null : await tokenStorage.getToken();
 
   const headers = new Headers(customHeaders);
@@ -65,15 +72,15 @@ export async function apiRequest<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}${endpoint}`, {
+    response = await fetch(requestUrl, {
       ...fetchOptions,
       headers,
     });
   } catch (error) {
     const message =
       error instanceof Error && error.message
-        ? `Network error (${baseUrl}): ${error.message}`
-        : `Unable to reach server at ${baseUrl}`;
+        ? `Network error (${requestUrl}): ${error.message}`
+        : `Unable to reach server at ${requestUrl}`;
     throw new ApiClientError(message, 0);
   }
 
@@ -118,7 +125,7 @@ export async function getAuthenticatedRequestConfig(endpoint: string): Promise<{
     headers.Authorization = `Bearer ${token}`;
   }
   return {
-    url: `${baseUrl}${endpoint}`,
+    url: joinApiUrl(baseUrl, endpoint),
     headers,
   };
 }

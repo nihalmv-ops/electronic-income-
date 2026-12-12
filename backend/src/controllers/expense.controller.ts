@@ -166,7 +166,7 @@ export const uploadExpenseReceiptController = asyncHandler(
 );
 
 export const getExpenseReceiptController = asyncHandler(async (req: Request, res: Response) => {
-  const { filePath, attachment } = await getExpenseReceiptFile(req.params.id);
+  const { fileBuffer, attachment } = await getExpenseReceiptFile(req.params.id);
   const isDownload = req.query.download === '1' || req.query.download === 'true';
 
   res.setHeader('Content-Type', attachment.mimeType);
@@ -178,7 +178,7 @@ export const getExpenseReceiptController = asyncHandler(async (req: Request, res
       ''
     )}"`
   );
-  res.sendFile(filePath);
+  res.send(fileBuffer);
 });
 
 export const archiveExpenseController = asyncHandler(

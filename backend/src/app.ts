@@ -11,17 +11,20 @@ import { apiRouter } from './routes';
 export function createApp() {
   const app = express();
 
+  // Required behind Render / reverse-proxy TLS termination for rate-limit IP & secure cookies
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(helmet());
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Allow requests with no Origin header (mobile apps, curl, Postman, server-to-server)
+        // Allow requests with no Origin header (mobile apps, curl, Postman, Render health checks)
         if (!origin) {
           return callback(null, true);
         }
-        if (env.corsOrigins.includes('*') || env.corsOrigins.includes(origin)) {
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (env.corsOrigins.includes('*') || env.corsOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
         return callback(new Error(`Origin ${origin} is not allowed by CORS`));

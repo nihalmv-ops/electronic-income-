@@ -12,7 +12,7 @@ import { AppError } from '../utils/AppError';
 import { roundCurrency } from '../utils/money';
 import {
   deleteReceiptFileIfExists,
-  resolveReceiptFilePath,
+  readReceiptBuffer,
   validateAndSaveReceiptFile,
 } from '../utils/receiptStorage';
 import type {
@@ -652,9 +652,9 @@ export async function getExpenseReceiptFile(id: string) {
     throw new AppError('No receipt file attached to this expense', 404);
   }
 
-  const filePath = await resolveReceiptFilePath(expense.receiptAttachment.fileName);
+  const fileBuffer = await readReceiptBuffer(expense.receiptAttachment);
   return {
-    filePath,
+    fileBuffer,
     attachment: expense.receiptAttachment,
     expenseId: expense.expenseId,
   };

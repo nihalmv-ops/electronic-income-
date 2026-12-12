@@ -1,8 +1,5 @@
 import type { FinancialOverviewResponse, ReportDatePreset } from '../types/report.types';
-import { apiRequest } from './apiClient';
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+import { apiRequest, buildApiUrl, getAuthHeaders } from './apiClient';
 
 export interface FinancialReportFilters {
   preset: ReportDatePreset;
@@ -23,9 +20,10 @@ function buildFilterSearchParams(filters: FinancialReportFilters): URLSearchPara
 }
 
 async function triggerAuthenticatedDownload(url: string, fallbackName: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}${url}`, {
+  const res = await fetch(buildApiUrl(url), {
     method: 'GET',
     credentials: 'include',
+    headers: getAuthHeaders(),
   });
   if (!res.ok) {
     throw new Error(`Export download failed (${res.status})`);

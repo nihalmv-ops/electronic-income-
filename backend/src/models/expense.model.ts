@@ -11,6 +11,8 @@ export interface IExpenseReceiptAttachment {
   mimeType: 'image/jpeg' | 'image/png' | 'application/pdf';
   sizeBytes: number;
   uploadedAt: Date;
+  storageBackend?: 'gridfs' | 'local';
+  storageKey?: string;
 }
 
 export interface IExpenseAuditEntry {
@@ -83,6 +85,8 @@ const receiptAttachmentSchema = new Schema<IExpenseReceiptAttachment>(
     },
     sizeBytes: { type: Number, required: true, min: 1 },
     uploadedAt: { type: Date, required: true, default: Date.now },
+    storageBackend: { type: String, enum: ['gridfs', 'local'], default: 'gridfs' },
+    storageKey: { type: String, trim: true },
   },
   { _id: false }
 );

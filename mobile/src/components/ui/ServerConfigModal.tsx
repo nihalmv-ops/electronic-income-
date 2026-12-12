@@ -69,8 +69,8 @@ export function ServerConfigModal({
       <View style={styles.tipBox}>
         <Server size={16} color={colors.accent} />
         <Text style={styles.tipText}>
-          Android Emulator: http://10.0.2.2:5000{'\n'}
-          Physical Phone (Wi-Fi): http://YOUR_PC_IP:5000
+          Production (Render): https://YOUR-BACKEND-DOMAIN/api{'\n'}
+          Local Emulator: http://10.0.2.2:5000/api
         </Text>
       </View>
 
@@ -81,7 +81,7 @@ export function ServerConfigModal({
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
-        placeholder="http://10.0.2.2:5000"
+        placeholder="https://YOUR-BACKEND-DOMAIN/api"
       />
 
       {statusMessage ? (

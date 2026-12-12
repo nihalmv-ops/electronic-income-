@@ -3,7 +3,7 @@ import http from 'node:http';
 import ExcelJS from 'exceljs';
 import mongoose from 'mongoose';
 import { createApp } from '../app';
-import { env } from '../config/env';
+import { connectDatabase } from '../config/database';
 import {
   Attendance,
   Counter,
@@ -20,8 +20,7 @@ import {
 import { getIstCalendarParts, istStartOfDayUtc } from '../utils/istDate';
 
 async function runPhase8Verification(): Promise<void> {
-  const testDbUri = `${env.MONGODB_URI}_phase8_verify`;
-  await mongoose.connect(testDbUri, { serverSelectionTimeoutMS: 5000 });
+  await connectDatabase('esm_phase8_verify');
   await mongoose.connection.dropDatabase();
 
   const models = [

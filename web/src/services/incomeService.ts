@@ -11,10 +11,7 @@ import type {
   PrintableReceiptData,
   RefundPaymentPayload,
 } from '../types/income.types';
-import { ApiClientError, apiRequest } from './apiClient';
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+import { ApiClientError, apiRequest, buildApiUrl, getAuthHeaders } from './apiClient';
 
 export const incomeService = {
   async getSummary(year?: number): Promise<IncomeSummary> {
@@ -106,9 +103,10 @@ export const incomeService = {
   },
 
   async fetchReceiptPdfBlob(id: string): Promise<Blob> {
-    const response = await fetch(`${API_BASE_URL}/api/income/${id}/receipt/pdf`, {
+    const response = await fetch(buildApiUrl(`/api/income/${id}/receipt/pdf`), {
       method: 'GET',
       credentials: 'include',
+      headers: getAuthHeaders(),
     });
     if (!response.ok) {
       throw new ApiClientError('Failed to generate PDF receipt', response.status);

@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import mongoose from 'mongoose';
 import { createApp } from '../app';
-import { env } from '../config/env';
+import { connectDatabase } from '../config/database';
 import { Counter, Customer, Expense, ExpenseCategoryModel, User, Work } from '../models';
 import { deleteReceiptFileIfExists } from '../utils/receiptStorage';
 
 async function runPhase6Verification(): Promise<void> {
-  const testDbUri = `${env.MONGODB_URI}_phase6_verify`;
-  await mongoose.connect(testDbUri, { serverSelectionTimeoutMS: 5000 });
+  await connectDatabase('esm_phase6_verify');
   await mongoose.connection.dropDatabase();
 
   const models = [Counter, User, Customer, Work, ExpenseCategoryModel, Expense];

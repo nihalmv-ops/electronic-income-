@@ -1,9 +1,8 @@
 import { Redirect, Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Zap } from 'lucide-react-native';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { colors } from '../src/theme/colors';
 
@@ -25,9 +24,11 @@ function RootNavigationGuard() {
   if (isLoading) {
     return (
       <View style={styles.splash}>
-        <View style={styles.logoBox}>
-          <Zap size={32} color={colors.accentText} />
-        </View>
+        <Image
+          source={require('../assets/icon.png')}
+          style={styles.logoImage}
+          resizeMode="cover"
+        />
         <Text style={styles.brand}>VoltCare</Text>
         <Text style={styles.sub}>Electrical Service Manager</Text>
         <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 20 }} />
@@ -81,13 +82,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
-  logoBox: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 82,
+    height: 82,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: colors.accentBorder,
     marginBottom: 14,
   },
   brand: {

@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -10,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Server, ShieldCheck, Zap } from 'lucide-react-native';
+import { Server, ShieldCheck } from 'lucide-react-native';
 import { Button } from '../../src/components/ui/Button';
 import { Card } from '../../src/components/ui/Card';
 import { ErrorBanner } from '../../src/components/ui/Common';
@@ -54,9 +55,11 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.brandBlock}>
-            <View style={styles.logoBadge}>
-              <Zap size={32} color={colors.accentText} />
-            </View>
+            <Image
+              source={require('../../assets/icon.png')}
+              style={styles.logoImage}
+              resizeMode="cover"
+            />
             <Text style={styles.title}>VoltCare Admin</Text>
             <Text style={styles.subtitle}>
               Electrical Service & Profit Manager
@@ -152,13 +155,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  logoBadge: {
-    width: 66,
-    height: 66,
-    borderRadius: 20,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 84,
+    height: 84,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: colors.accentBorder,
     marginBottom: 14,
   },
   title: {

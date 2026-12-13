@@ -14,6 +14,7 @@
     },
     "android": {
       "package": "com.voltcare.esm",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#09090b",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +30,14 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow VoltCare Admin to take photos of expense receipts.",
+          "photosPermission": "Allow VoltCare Admin to attach expense receipt images."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

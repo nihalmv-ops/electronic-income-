@@ -5,6 +5,7 @@ build/
 *.tsbuildinfo
 .expo/
 .expo-shared/
+.vercel/
 
 # Environment variables (never commit real secrets)
 .env

@@ -12,12 +12,12 @@ import {
   AlertCircle,
   ArrowDownRight,
   ArrowUpRight,
-  CheckCircle2,
+  CalendarCheck,
+  ChevronRight,
   TrendingUp,
   UserPlus,
   Users,
   Wallet,
-  Wrench,
   Zap,
 } from 'lucide-react-native';
 import { DualBarChart, ProfitBarList } from '../../src/components/charts/IncomeExpenseChart';
@@ -31,10 +31,17 @@ import {
   getWorkStatusTone,
 } from '../../src/components/ui/Common';
 import { useAuth } from '../../src/context/AuthContext';
+import { attendanceService } from '../../src/services/attendanceService';
 import { dashboardService } from '../../src/services/dashboardService';
+import { employeeService } from '../../src/services/employeeService';
 import { colors, radius } from '../../src/theme/colors';
 import type { DashboardSummary } from '../../src/types/dashboard.types';
-import { formatCurrency, formatDate, formatEnumLabel } from '../../src/utils/formatters';
+import {
+  formatCurrency,
+  formatDate,
+  formatEnumLabel,
+  toIsoDateInput,
+} from '../../src/utils/formatters';
 
 type ChartView = 'monthly' | 'yearly' | 'profit';
 type ActivityTab = 'works' | 'payments' | 'expenses' | 'customers';
@@ -45,6 +52,14 @@ export default function DashboardScreen() {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [todayAttendance, setTodayAttendance] = useState<{
+    present: number;
+    half_day: number;
+    leaveOrOff: number;
+    absent: number;
+    marked: number;
+    activeStaff: number;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,8 +71,23 @@ export default function DashboardScreen() {
       if (!isRefresh) setLoading(true);
       setError(null);
       try {
-        const data = await dashboardService.getSummary(selectedYear);
+        const todayStr = toIsoDateInput();
+        const [data, attRes, emps] = await Promise.all([
+          dashboardService.getSummary(selectedYear),
+          attendanceService.list({ date: todayStr }).catch(() => null),
+          employeeService.list(true).catch(() => null),
+        ]);
         setSummary(data);
+        if (attRes) {
+          setTodayAttendance({
+            present: attRes.counts.present,
+            half_day: attRes.counts.half_day,
+            leaveOrOff: attRes.counts.paid_leave + attRes.counts.weekly_off,
+            absent: attRes.counts.absent,
+            marked: attRes.counts.total,
+            activeStaff: emps ? emps.length : attRes.counts.total,
+          });
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load dashboard.');
       } finally {
@@ -126,13 +156,21 @@ export default function DashboardScreen() {
       {error ? <ErrorBanner message={error} onRetry={() => loadDashboard()} /> : null}
 
       {/* Quick Actions */}
-      <View style={styles.quickActions}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.quickActions}
+      >
         <TouchableOpacity
           onPress={() => router.push('/(tabs)/works')}
           style={[styles.quickBtn, { borderColor: colors.accentBorder, backgroundColor: colors.accentSoft }]}
         >
           <Zap size={18} color={colors.accent} />
           <Text style={[styles.quickLabel, { color: colors.accent }]}>Quick Job</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/attendance')} style={styles.quickBtn}>
+          <CalendarCheck size={18} color={colors.accent} />
+          <Text style={styles.quickLabel}>Attendance</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.push('/(tabs)/customers')} style={styles.quickBtn}>
           <UserPlus size={18} color={colors.text} />
@@ -146,7 +184,7 @@ export default function DashboardScreen() {
           <ArrowDownRight size={18} color={colors.danger} />
           <Text style={styles.quickLabel}>Expenses</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
 
       {/* Net Profit Hero */}
       {stats ? (
@@ -234,6 +272,58 @@ export default function DashboardScreen() {
           />
         </View>
       ) : null}
+
+      {/* Today's Staff Attendance Widget */}
+      <TouchableOpacity onPress={() => router.push('/attendance')} activeOpacity={0.85}>
+        <Card style={styles.attendanceCard}>
+          <View style={styles.attHeader}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+              <CalendarCheck size={18} color={colors.accent} />
+              <View>
+                <Text style={styles.attTitle}>Today&apos;s Staff Attendance</Text>
+                <Text style={styles.attSub}>
+                  {todayAttendance
+                    ? `${todayAttendance.marked} / ${todayAttendance.activeStaff} active staff marked today`
+                    : 'Tap to mark or view daily attendance'}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.attBtn}>
+              <Text style={styles.attBtnText}>Mark / View</Text>
+              <ChevronRight size={14} color={colors.accentText} />
+            </View>
+          </View>
+
+          {todayAttendance ? (
+            <View style={styles.attGrid}>
+              <View style={styles.attCell}>
+                <Text style={[styles.attNum, { color: colors.success }]}>
+                  {todayAttendance.present}
+                </Text>
+                <Text style={styles.attLbl}>Present</Text>
+              </View>
+              <View style={styles.attCell}>
+                <Text style={[styles.attNum, { color: colors.accent }]}>
+                  {todayAttendance.half_day}
+                </Text>
+                <Text style={styles.attLbl}>Half Day</Text>
+              </View>
+              <View style={styles.attCell}>
+                <Text style={[styles.attNum, { color: colors.info }]}>
+                  {todayAttendance.leaveOrOff}
+                </Text>
+                <Text style={styles.attLbl}>Leave/Off</Text>
+              </View>
+              <View style={styles.attCell}>
+                <Text style={[styles.attNum, { color: colors.danger }]}>
+                  {todayAttendance.absent}
+                </Text>
+                <Text style={styles.attLbl}>Absent</Text>
+              </View>
+            </View>
+          ) : null}
+        </Card>
+      </TouchableOpacity>
 
       {/* Charts */}
       <Card style={styles.sectionCard}>
@@ -415,10 +505,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   quickBtn: {
-    flex: 1,
+    minWidth: 82,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 11,
+    paddingHorizontal: 10,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -430,6 +521,38 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
   },
+  attendanceCard: { padding: 14 },
+  attHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  attTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  attSub: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+  attBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.accent,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+  },
+  attBtnText: { fontSize: 11, fontWeight: '800', color: colors.accentText },
+  attGrid: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+    backgroundColor: colors.bg,
+    borderRadius: radius.md,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  attCell: { flex: 1, alignItems: 'center' },
+  attNum: { fontSize: 16, fontWeight: '900' },
+  attLbl: { fontSize: 10, color: colors.textMuted, fontWeight: '700', marginTop: 2 },
   heroCard: { padding: 16 },
   heroTop: {
     flexDirection: 'row',
